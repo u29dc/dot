@@ -33,11 +33,9 @@ export PATH="$PATH:/Applications/Obsidian.app/Contents/MacOS"
 export TOOLS_HOME="${TOOLS_HOME:-$HOME/.tools}"
 export CHO_HOME="${CHO_HOME:-$TOOLS_HOME/cho}"
 export FIN_HOME="${FIN_HOME:-$TOOLS_HOME/fin}"
-export LET_HOME="${LET_HOME:-$TOOLS_HOME/let}"
 export TAO_HOME="${TAO_HOME:-$TOOLS_HOME/tao}"
 export CHO="${CHO:-$CHO_HOME/cho}"
 export FIN="${FIN:-$FIN_HOME/fin}"
-export LET="${LET:-$LET_HOME/let}"
 export TAO="${TAO:-$TAO_HOME/tao}"
 export SKILLS_BASE="${SKILLS_BASE:-$DOTFILES_DIR/agents/skills}"
 export HOMEBREW_NO_ENV_HINTS="${HOMEBREW_NO_ENV_HINTS:-1}"
@@ -132,10 +130,6 @@ alias virtualenv='uv venv'
 # FUNCTIONS
 # Custom shell functions for enhanced functionality
 # ------------------------------------------------------------------------------
-
-# cho, fin, and tao run via ~/.local/bin wrappers. let is an alias at the end
-# of this file: a let() function would replace the let builtin that zsh
-# completion (_arguments) relies on.
 
 # Navigation and app shortcuts. Paths are optional and come from setup.env.
 _dot_cd_required() {
@@ -282,7 +276,3 @@ GCLOUD_SDK_HOME="${GCLOUD_SDK_HOME:-$HOME/google-cloud-sdk}"
 if [ -f "$HOME/.zshrc.local" ]; then
     source "$HOME/.zshrc.local"
 fi
-
-# Defined last so no later-parsed function body captures it. `command let`
-# runs the external tool; autoloaded code still gets the let builtin.
-alias let='command let'

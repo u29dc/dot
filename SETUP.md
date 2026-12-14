@@ -267,10 +267,16 @@ cat ~/.config/git/allowed-signers
 
 ## 12. Routine package updates
 
-| Command       | Scope                                                                                                             |
-| ------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `upd --check` | Inspect formulae, greedy casks and manual installers without requesting a metadata refresh or upgrading packages. |
-| `upd --quick` | Refresh Homebrew, upgrade packages and verify changes. Skip the separate housekeeping and Codex steps.            |
-| `upd`         | Run the full update including autoremove, cache cleanup and Codex postflight.                                     |
+| Command       | Scope                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `upd --check` | Inspect formulae, eligible casks and manual installers without requesting a metadata refresh or upgrading packages. |
+| `upd --quick` | Refresh Homebrew, upgrade packages and verify changes. Skip the separate housekeeping and Codex steps.              |
+| `upd`         | Run the full update including autoremove, cache cleanup and Codex postflight.                                       |
 
 The updater uses jq from the primary Brewfile. Manual installers stay untouched. If a metadata lookup fails, fix the reported issue before retrying.
+
+### Update diagnostics
+
+- Both inventory and upgrade use `--greedy-latest`. Homebrew checks versionless downloads and eligible app bundles. Self-updating installers without a comparable app bundle stay with the vendor updater. `brew outdated --greedy` can list stale receipts, so avoid enabling global greedy overrides.
+- If a service leaves an unwritable `bin` or `sbin` directory in an inactive keg, `upd` reports the path and excludes that formula from cleanup for this run. Verify the old version with `brew cleanup --dry-run <formula>` and check the active link under `$(brew --prefix)/opt`. Restore ownership only on the confirmed old directory, then run `brew cleanup <formula>` as yourself. Never run Homebrew as root.
+- Codex checks are read-only. Use `codex login status` to check authentication, `codex login` to sign in and `codex doctor --summary` for warnings. Invalid reports and failed diagnostics still fail the update. Manage remote control separately with `codex remote-control start` when desired.

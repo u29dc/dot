@@ -30,6 +30,7 @@ RETIRED = {
         ('agents', 'job_max_runtime_seconds'): ...,
         ('shell_environment_policy', 'set', 'BUF'): ...,
         ('shell_environment_policy', 'set', 'GRN'): ...,
+        ('shell_environment_policy', 'set', 'LET'): '__TOOLS_HOME__/let/let',
         ('shell_environment_policy', 'set', 'PDF'): ...,
         ('model_context_window',): 300000,
         ('model_auto_compact_token_limit',): 270000,
@@ -82,7 +83,7 @@ def retire(data, path, previous):
         data.pop(key, None)
 
 
-def compose(live, managed, kind):
+def compose(live, managed, kind, *, tools_home='__TOOLS_HOME__'):
     if kind == 'cursor':
         flags = managed.get('attribution')
         if not isinstance(flags, dict) or not all(isinstance(flags.get(key), bool) for key in CURSOR_FLAGS):
@@ -103,6 +104,8 @@ def compose(live, managed, kind):
     for key in SEED[kind] & live.keys():
         result[key] = live[key]
     for path, previous in RETIRED[kind].items():
+        if isinstance(previous, str):
+            previous = previous.replace('__TOOLS_HOME__', tools_home)
         retire(result, path, previous)
     return result
 
@@ -185,7 +188,7 @@ def main():
     variables = dict(item.split('=', 1) for item in args.var)
     managed = parse(render(args.managed.read_text(), variables), args.managed)
     live = parse(args.live.read_text(), args.live) if args.live.exists() else {}
-    result = compose(live, managed, args.kind)
+    result = compose(live, managed, args.kind, tools_home=variables.get('TOOLS_HOME', '__TOOLS_HOME__'))
     output = toml_dump(result) if args.kind == 'toml' else json.dumps(result, indent=2, allow_nan=False) + '\n'
     if args.output is not None:
         args.output.write_text(output)

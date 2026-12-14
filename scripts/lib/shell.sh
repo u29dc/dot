@@ -35,11 +35,9 @@ shell_env_content() {
         EZA_DEFAULT_IGNORE
         CHO_HOME
         FIN_HOME
-        LET_HOME
         TAO_HOME
         CHO
         FIN
-        LET
         TAO
     )
 

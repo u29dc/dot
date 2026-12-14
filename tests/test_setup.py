@@ -161,6 +161,9 @@ render_template_to_file "$DOTFILES_DIR/system/gitconfig.template" /dev/stdout
             legacy = config / 'neofetch/config.conf'
             legacy.parent.mkdir(parents=True)
             legacy.symlink_to(ROOT / 'terminal/neofetch')
+            retired = home / '.local/bin/let'
+            retired.parent.mkdir(parents=True)
+            retired.symlink_to(ROOT / 'terminal/bin/let')
             shared = config / 'biome/biome.json'
             shared.parent.mkdir()
             shared.symlink_to(ROOT / 'biome.json')
@@ -183,6 +186,9 @@ render_template_to_file "$DOTFILES_DIR/system/gitconfig.template" /dev/stdout
             self.assertEqual(rex.read_text(), '-- original')
             run()
             self.assertFalse(legacy.is_symlink())
+            self.assertFalse(retired.is_symlink())
+            for name in ('cho', 'fin', 'tao'):
+                self.assertTrue((home / '.local/bin' / name).samefile(ROOT / 'terminal/bin' / name))
             self.assertFalse(legacy.parent.exists())
             self.assertEqual((home / '.bunfig.toml').readlink(), ROOT / 'bunfig.toml')
             self.assertEqual((config / 'typescript/tsconfig.json').readlink(), ROOT / 'tsconfig.json')
@@ -191,6 +197,7 @@ render_template_to_file "$DOTFILES_DIR/system/gitconfig.template" /dev/stdout
             profiles = [config / 'dot/env.zsh', config / 'dot/env.fish']
             for profile in profiles:
                 self.assertNotIn('ELEVENLABS_API_KEY', profile.read_text())
+                self.assertNotIn('LET_HOME', profile.read_text())
                 self.assertIn('homebrew/Brewfile.primary:homebrew/Brewfile.personal', profile.read_text())
             backups = list((home / '.dotfiles-backups').glob('*/' + str(rex).lstrip('/')))
             self.assertEqual([b.read_text() for b in backups], ['-- original'])

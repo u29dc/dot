@@ -267,7 +267,7 @@ check_tools() {
     local name path
 
     heading "Tool binaries"
-    for name in cho fin let tao; do
+    for name in cho fin tao; do
         path="$TOOLS_HOME/$name/$name"
         if [ -x "$path" ]; then
             ok "$name backing binary"

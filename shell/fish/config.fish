@@ -20,12 +20,10 @@ set -q CARGO_HOME; or set -gx CARGO_HOME "$HOME/.cargo"
 
 set -q CHO_HOME; or set -gx CHO_HOME "$TOOLS_HOME/cho"
 set -q FIN_HOME; or set -gx FIN_HOME "$TOOLS_HOME/fin"
-set -q LET_HOME; or set -gx LET_HOME "$TOOLS_HOME/let"
 set -q TAO_HOME; or set -gx TAO_HOME "$TOOLS_HOME/tao"
 
 set -q CHO; or set -gx CHO "$CHO_HOME/cho"
 set -q FIN; or set -gx FIN "$FIN_HOME/fin"
-set -q LET; or set -gx LET "$LET_HOME/let"
 set -q TAO; or set -gx TAO "$TAO_HOME/tao"
 
 set -q HOMEBREW_NO_ENV_HINTS; or set -gx HOMEBREW_NO_ENV_HINTS 1

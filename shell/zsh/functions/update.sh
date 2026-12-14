@@ -5,15 +5,15 @@
 # shellcheck source=scripts/lib/progress.sh
 source "$DOTFILES_DIR/scripts/lib/progress.sh"
 
-# One greedy snapshot covers both package types. Empty arrays are a success,
-# while unreadable inventories must never be reported as up to date.
+# Ask Homebrew to check :latest downloads and use its normal bundle-version
+# checks for self-updaters. Full --greedy also forces stale installer receipts.
 upd_inventory() {
     local json rows kind token metadata classified
     formulae=()
     casks=()
     manual=()
     automatic=()
-    json="$(brew outdated --greedy --json=v2)" || return 1
+    json="$(brew outdated --greedy-latest --json=v2)" || return 1
     rows="$(jq -rs '
         def package: if type == "string" and test("^[A-Za-z0-9_+@.][A-Za-z0-9_+@./-]*$")
                      then . else error("invalid package name") end;
@@ -115,9 +115,29 @@ upd_sudo() {
     return 1
 }
 
+# Services run as root can leave unwritable executable directories in old
+# kegs. Defer only affected formulae for this run, never change ownership.
+upd_guard_cleanup() {
+    local prefix="${HOMEBREW_PREFIX:-/opt/homebrew}" dir keg rack name
+    local cellar="${HOMEBREW_CELLAR:-$prefix/Cellar}"
+    for dir in "$cellar"/*/*/{bin,sbin}; do
+        [ -d "$dir" ] && [ ! -L "$dir" ] && [ ! -w "$dir" ] || continue
+        keg="${dir%/*}"
+        rack="${keg%/*}"
+        name="${rack##*/}"
+        [ -d "$prefix/opt/$name" ] && [ ! "$keg" -ef "$prefix/opt/$name" ] || continue
+        case ",$HOMEBREW_NO_CLEANUP_FORMULAE," in
+            *",$name,"*) continue ;;
+        esac
+        HOMEBREW_NO_CLEANUP_FORMULAE="${HOMEBREW_NO_CLEANUP_FORMULAE:+$HOMEBREW_NO_CLEANUP_FORMULAE,}$name"
+        dot_progress_warn "Cleanup deferred for $name. Old directory is not writable: $dir (see SETUP.md)."
+    done
+    return 0
+}
+
 upd_codex_postflight() {
-    local codex=/opt/homebrew/bin/codex
-    local visible_codex result=0 install_dir="$HOME/.codex/packages/standalone/bin"
+    local codex="${HOMEBREW_PREFIX:-/opt/homebrew}/bin/codex"
+    local visible_codex result=0 report
     if [ ! -x "$codex" ]; then
         dot_progress_skip "Codex postflight (Brew Codex CLI not installed)."
         return 0
@@ -127,18 +147,24 @@ upd_codex_postflight() {
         dot_progress_fail "Login shell Codex resolves to ${visible_codex:-missing}; expected $codex."
         result=1
     fi
-    if CODEX_INSTALL_DIR="$install_dir" "$codex" remote-control start --json 2>/dev/null | jq -e '.status == "connected"' >/dev/null; then
-        dot_progress_ok "Codex remote-control is connected."
-    else
-        dot_progress_warn "Codex remote-control unavailable. Check the app sign-in."
-        result=1
+    # A package update should never start a remote session or restart a live daemon.
+    if ! "$codex" login status >/dev/null 2>&1; then
+        dot_progress_warn "Check 'codex login status'. To sign in, use 'codex login'."
     fi
-    if "$codex" doctor --json | jq -e '.overallStatus == "ok"' >/dev/null; then
-        dot_progress_ok "Codex doctor reports ok."
-    else
-        dot_progress_fail "Codex doctor failed. Run '$codex doctor --summary' for details."
-        result=1
+    if ! report="$("$codex" doctor --json | jq -ers '
+        if length == 1 then .[0].overallStatus | strings else empty end
+    ')"; then
+        dot_progress_fail "Cannot read Codex diagnostics. Run '$codex doctor --summary'."
+        return 1
     fi
+    case "$report" in
+        ok) dot_progress_ok "Codex doctor reports ok." ;;
+        warning) dot_progress_warn "Codex doctor reported warnings. Run '$codex doctor --summary'." ;;
+        *)
+            dot_progress_fail "Codex doctor failed. Run '$codex doctor --summary' for details."
+            result=1
+            ;;
+    esac
     return "$result"
 }
 
@@ -178,13 +204,15 @@ upd() {
     upd_summary "Formulae" ${formulae[@]+"${formulae[@]}"}
     upd_summary "Casks" ${automatic[@]+"${automatic[@]}"}
     if [ "${#formulae[@]}" -eq 0 ] && [ "${#casks[@]}" -eq 0 ]; then
-        dot_progress_ok "No outdated formulae/casks found."
+        dot_progress_ok "No pending Homebrew updates."
     fi
     if [ "$mode" = check ]; then
         upd_summary "Manual-install casks" ${manual[@]+"${manual[@]}"}
         return 0
     fi
 
+    local -x HOMEBREW_NO_CLEANUP_FORMULAE="${HOMEBREW_NO_CLEANUP_FORMULAE:-}"
+    upd_guard_cleanup
     upd_sudo "${#automatic[@]}" prompt || return 1
     if [ "${#formulae[@]}" -gt 0 ]; then
         if [[ "${formulae[*]}" == */* ]]; then
@@ -201,7 +229,7 @@ upd() {
     if [ "${#automatic[@]}" -gt 0 ]; then
         changed=1
         upd_sudo "${#automatic[@]}" refresh || return 1
-        upd_step --stream "Upgrading casks (greedy)" brew upgrade --cask --greedy "${automatic[@]}" || return $?
+        upd_step --stream "Upgrading casks" brew upgrade --cask --greedy-latest "${automatic[@]}" || return $?
     fi
     if [ "$mode" = full ]; then
         upd_step "Removing stale dependencies" brew autoremove || return $?

@@ -7,7 +7,7 @@ if [ -x /opt/homebrew/bin/brew ]; then
 fi
 
 # >>> Codex installer >>>
-if [ -d "$HOME/.codex/packages/standalone/bin" ]; then
+if ! command -v codex >/dev/null 2>&1 && [ -x "$HOME/.codex/packages/standalone/bin/codex" ]; then
     export PATH="$HOME/.codex/packages/standalone/bin:$PATH"
 fi
 # <<< Codex installer <<<

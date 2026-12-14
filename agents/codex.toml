@@ -38,7 +38,6 @@ ignore_default_excludes = false
 [shell_environment_policy.set]
 CHO = "__TOOLS_HOME__/cho/cho"
 FIN = "__TOOLS_HOME__/fin/fin"
-LET = "__TOOLS_HOME__/let/let"
 TAO = "__TOOLS_HOME__/tao/tao"
 
 # Check defaults with `codex features list` in an empty CODEX_HOME.

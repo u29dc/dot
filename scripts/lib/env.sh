@@ -115,11 +115,9 @@ dot_apply_defaults() {
 
     CHO_HOME="$TOOLS_HOME/cho"
     FIN_HOME="$TOOLS_HOME/fin"
-    LET_HOME="$TOOLS_HOME/let"
     TAO_HOME="$TOOLS_HOME/tao"
     CHO="$CHO_HOME/cho"
     FIN="$FIN_HOME/fin"
-    LET="$LET_HOME/let"
     TAO="$TAO_HOME/tao"
     EZA_DEFAULT_IGNORE="node_modules|.cache|cache|dist|build|.next|.nuxt|.turbo|coverage|.pytest_cache|__pycache__|.venv|venv|.env"
     HOMEBREW_NO_ENV_HINTS=1

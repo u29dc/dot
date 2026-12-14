@@ -78,6 +78,20 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(result['sandbox'], {'network': {'allowedDomains': []}})
         self.assertEqual(merge.compose(result, claude, 'json'), result)
 
+    def test_only_retire_the_previous_managed_tool_path(self):
+        tools = '/custom tools'
+        codex = tomllib.loads(merge.render((ROOT / 'agents/codex.toml').read_text(), {'TOOLS_HOME': tools}))
+        for path in (tools + '/let/let', '/local/custom-command'):
+            with self.subTest(path=path):
+                live = {'shell_environment_policy': {'set': {'LET': path}}}
+                result = merge.compose(live, codex, 'toml', tools_home=tools)
+                expected = {name.upper(): f'{tools}/{name}/{name}' for name in ('cho', 'fin', 'tao')}
+                if path.startswith('/local/'):
+                    expected['LET'] = path
+                self.assertEqual(result['shell_environment_policy']['set'], expected)
+                self.assertEqual(live['shell_environment_policy']['set'], {'LET': path})
+                self.assertEqual(merge.compose(result, codex, 'toml', tools_home=tools), result)
+
     def test_merge_keeps_app_state_and_applies_template(self):
         live = {
             'model': 'in-app-choice',
