@@ -110,11 +110,11 @@ alias cls='clear && echo "" > ~/.zsh_history && fc -p /dev/null && starship_them
 # File and directory tools
 alias cat='bat --paging=never'
 alias find='fd'
-alias ls="eza --icons -I $'Icon\r'"
-alias ll='eza --icons -la'
-alias lt='eza --icons --tree'
-alias tree='eza --icons -T'
-alias treed='eza --icons -T --only-dirs'
+alias ls="eza -I $'Icon\r'"
+alias ll='eza -la'
+alias lt='eza --tree'
+alias tree='eza -T'
+alias treed='eza -T --only-dirs'
 
 # Runtime and utility shortcuts
 alias b='bun run'
@@ -133,11 +133,9 @@ alias virtualenv='uv venv'
 # Custom shell functions for enhanced functionality
 # ------------------------------------------------------------------------------
 
-cho() { "$CHO" "$@"; }
-fin() { "$FIN" "$@"; }
-tao() { "$TAO" "$@"; }
-# let is an alias at the end of this file: a let() function would replace the
-# let builtin that zsh completion (_arguments) relies on.
+# cho, fin, and tao run via ~/.local/bin wrappers. let is an alias at the end
+# of this file: a let() function would replace the let builtin that zsh
+# completion (_arguments) relies on.
 
 # Navigation and app shortcuts. Paths are optional and come from setup.env.
 _dot_cd_required() {
@@ -169,76 +167,13 @@ obsidian() {
 }
 
 # Repo maintenance helpers
-_local_biome_info() {
-    (
-        cd "$1" || exit 1
-        bun --no-install --eval '
-            import path from "node:path";
-            import { createRequire } from "node:module";
-
-            const require = createRequire(process.cwd() + "/noop.js");
-
-            try {
-                const pkgPath = require.resolve("@biomejs/biome/package.json");
-                const pkg = require(pkgPath);
-                const binRel = typeof pkg.bin === "string" ? pkg.bin : pkg.bin?.biome;
-
-                if (!pkg.version || !binRel) {
-                    process.exit(1);
-                }
-
-                console.log(`${pkg.version}\t${path.resolve(path.dirname(pkgPath), binRel)}`);
-            } catch {
-                process.exit(1);
-            }
-        '
-    )
-}
-
 bup() {
-    local repo_root=""
-    local biome_info=""
-    local biome_before=""
-    local biome_after=""
-    local biome_bin=""
-
-    if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-        repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" || repo_root=""
-    fi
-
-    if [[ -z "$repo_root" ]]; then
-        repo_root="$PWD"
-    fi
-
-    if [[ -f "$repo_root/biome.json" || -f "$repo_root/biome.jsonc" ]]; then
-        biome_info="$(_local_biome_info "$repo_root" 2>/dev/null)" || biome_info=""
-
-        if [[ -n "$biome_info" ]]; then
-            IFS=$'\t' read -r biome_before biome_bin <<< "$biome_info"
-        fi
-    fi
-
-    bun update --latest || return $?
-
-    if [[ -n "$biome_before" ]]; then
-        biome_info="$(_local_biome_info "$repo_root" 2>/dev/null)" || biome_info=""
-
-        if [[ -n "$biome_info" ]]; then
-            IFS=$'\t' read -r biome_after biome_bin <<< "$biome_info"
-        fi
-    fi
-
-    if [[ -n "$biome_before" && -n "$biome_after" && "$biome_before" != "$biome_after" && -x "$biome_bin" ]]; then
-        (
-            cd "$repo_root" || exit 1
-            "$biome_bin" migrate --write
-        )
-    fi
+    bun update --latest "$@"
 }
 
 # CLI wrappers
 eza() {
-    if [[ "$*" == *"--tree"* ]] || [[ "$*" == *"-T"* ]]; then
+    if (( ${@[(Ie)--tree]} || ${@[(Ie)-T]} )); then
         command eza --icons --git-ignore -I "$EZA_DEFAULT_IGNORE" "$@"
     else
         command eza --icons "$@"
@@ -267,9 +202,8 @@ pip3() { uv pip "$@"; }
 # Load repo-managed shell helpers
 # ------------------------------------------------------------------------------
 
-if [[ -f "$DOTFILES_DIR/shell/zsh/functions/update.sh" ]]; then
-    source "$DOTFILES_DIR/shell/zsh/functions/update.sh"
-fi
+# Use the same Bash entry point as Fish without parsing the updater at startup.
+upd() { "$DOTFILES_DIR/terminal/bin/upd" "$@"; }
 
 if [[ -f "$DOTFILES_DIR/shell/zsh/functions/agent-browser.sh" ]]; then
     source "$DOTFILES_DIR/shell/zsh/functions/agent-browser.sh"
@@ -291,7 +225,7 @@ _dot_source_cached_init() {
 
     cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/dot/shell"
     cache_file="$cache_dir/$cache_name.zsh"
-    mkdir -p "$cache_dir" || return 0
+    [[ -d "$cache_dir" ]] || mkdir -p "$cache_dir" || return 0
 
     if [[ ! -s "$cache_file" || "$bin_path" -nt "$cache_file" ]]; then
         temp_file="$cache_file.$$.$RANDOM.tmp"

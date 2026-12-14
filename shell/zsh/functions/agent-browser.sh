@@ -87,7 +87,34 @@ agent_browser_dia__main_running_with_cdp() {
 }
 
 agent_browser_dia__connect_session() {
-    command agent-browser --session "$AGENT_BROWSER_DIA_SESSION" connect "$AGENT_BROWSER_DIA_PORT" >/dev/null
+    local error connect_status attempt
+    local attempts=20
+
+    # Dia can replace a page while restoring its window after CDP starts listening.
+    for ((attempt = 1; attempt <= attempts; attempt++)); do
+        if error="$(command agent-browser --session "$AGENT_BROWSER_DIA_SESSION" connect "$AGENT_BROWSER_DIA_PORT" 2>&1 >/dev/null)"; then
+            if [ -n "$error" ]; then
+                printf '%s\n' "$error" >&2
+            fi
+            return 0
+        else
+            connect_status=$?
+        fi
+
+        case "$error" in
+            *"Target closed: CDP session "*" detached"*)
+                if ((attempt < attempts)); then
+                    sleep 0.25
+                    continue
+                fi
+                ;;
+        esac
+
+        if [ -n "$error" ]; then
+            printf '%s\n' "$error" >&2
+        fi
+        return "$connect_status"
+    done
 }
 
 agent-browser-dia() {
@@ -99,11 +126,11 @@ agent-browser-dia() {
         return 1
     fi
 
-    if ! agent_browser_dia__cdp_healthy; then
+    if agent_browser_dia__cdp_healthy; then
+        agent_browser_dia__connect_session || return $?
+    else
         agent-browser-dia-on || return $?
     fi
-
-    agent_browser_dia__connect_session || return $?
 
     command agent-browser --config "$cfg" "$@"
 }

@@ -53,7 +53,11 @@ initialize_setup_environment() {
     DOT_ENV_FILE="$(normalize_env_file_path "$DOT_ENV_FILE")"
     local runtime_env_file="$DOT_ENV_FILE"
     export DOT_ENV_FILE
+    # Only an explicit entry in this profile may persist a credential to disk.
+    # An existing terminal can still have a key from a previous setup.
+    unset ELEVENLABS_API_KEY
     load_env_file "$DOT_ENV_FILE"
+    export -n ELEVENLABS_API_KEY
 
     # Repository location, selected env file and CLI modes are operational
     # inputs. A sourced setup.env must not override them.
@@ -64,10 +68,20 @@ initialize_setup_environment() {
     export DOTFILES_DIR DOT_ENV_FILE DRY_RUN NO_BREW
 
     dot_apply_defaults
+
+    # Older work profiles selected a local copy of the baseline. Treat that
+    # file as an additive layer without editing the machine's setup.env.
+    if [ "$DOT_BREWFILES" = homebrew/Brewfile.local ]; then
+        DOT_BREWFILES=homebrew/Brewfile.primary
+        if [ -f "$DOTFILES_DIR/homebrew/Brewfile.local" ]; then
+            DOT_BREWFILES="$DOT_BREWFILES:homebrew/Brewfile.local"
+        fi
+        dot_progress_warn "Legacy local-only profile: using $DOT_BREWFILES. Keep only additional packages in Brewfile.local."
+    fi
 }
 
 # Defaults and derived values. Standalone scripts that run without setup.env
-# (claude.sh, codex.sh) call this directly.
+# (claude.sh, codex.sh, cursor.sh) call this directly.
 dot_apply_defaults() {
     : "${DRY_RUN:=false}"
     dot_default DOT_BREWFILES "homebrew/Brewfile.primary:homebrew/Brewfile.personal"

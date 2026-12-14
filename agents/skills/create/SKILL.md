@@ -1,6 +1,6 @@
 ---
 name: create
-description: Create new Claude Code skills following established conventions
+description: Create or update agent skills following established conventions
 argument-hint: [skill name or description]
 allowed-tools: Bash, Read, Write, Glob, Grep, Edit
 ---

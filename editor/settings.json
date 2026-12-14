@@ -6,6 +6,15 @@
 
 	"diff_view_style": "unified",
 	"agent_servers": {
+		"cursor": {
+			"type": "registry"
+		},
+		"grok-build": {
+			"type": "registry"
+		},
+		"antigravity-acp": {
+			"type": "registry"
+		},
 		"codex-acp": {
 			"type": "registry"
 		},
@@ -66,10 +75,6 @@
 
 	"show_whitespaces": "all",
 	"format_on_save": "on",
-	"code_actions_on_format": {
-		"source.fixAll.biome": true,
-		"source.organizeImports.biome": true
-	},
 
 	"terminal": {
 		"font_family": "SF Mono",
@@ -77,17 +82,13 @@
 	},
 	"telemetry": { "diagnostics": false, "metrics": false },
 
-	"lsp": {
-		"biome": { "settings": { "require_config_file": true } }
-	},
-
 	"languages": {
-		"JavaScript": { "formatter": { "language_server": { "name": "biome" } } },
-		"TypeScript": { "formatter": { "language_server": { "name": "biome" } } },
-		"TSX": { "formatter": { "language_server": { "name": "biome" } } },
-		"JSON": { "formatter": { "language_server": { "name": "biome" } } },
-		"JSONC": { "formatter": { "language_server": { "name": "biome" } } },
-		"CSS": { "formatter": { "language_server": { "name": "biome" } } },
+		"JavaScript": { "formatter": { "external": { "command": "bun", "arguments": ["fmt", "--stdin-filepath", "{buffer_path}"] } } },
+		"TypeScript": { "formatter": { "external": { "command": "bun", "arguments": ["fmt", "--stdin-filepath", "{buffer_path}"] } } },
+		"TSX": { "formatter": { "external": { "command": "bun", "arguments": ["fmt", "--stdin-filepath", "{buffer_path}"] } } },
+		"JSON": { "formatter": { "external": { "command": "bun", "arguments": ["fmt", "--stdin-filepath", "{buffer_path}"] } } },
+		"JSONC": { "formatter": { "external": { "command": "bun", "arguments": ["fmt", "--stdin-filepath", "{buffer_path}"] } } },
+		"CSS": { "formatter": { "external": { "command": "bun", "arguments": ["fmt", "--stdin-filepath", "{buffer_path}"] } } },
 		"Markdown": { "formatter": { "external": { "command": "/bin/bash", "arguments": ["-lc", "\"$HOME/.local/bin/dot-markdown\" \"$1\"", "dot-markdown", "{buffer_path}"] } } },
 		"Python": { "language_servers": ["ruff"], "formatter": { "language_server": { "name": "ruff" } } }
 	}

@@ -63,7 +63,7 @@ function _dot_source_cached_init --argument-names cache_name command_name
     end
 
     set -l cache_file "$cache_dir/$cache_name.fish"
-    mkdir -p "$cache_dir"; or return 0
+    test -d "$cache_dir"; or mkdir -p "$cache_dir"; or return 0
 
     if not test -s "$cache_file"; or test "$bin_path" -nt "$cache_file"
         set -l temp_file "$cache_file.$fish_pid.tmp"

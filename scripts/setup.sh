@@ -103,11 +103,14 @@ EOF
 }
 
 remove_legacy_targets() {
-    local prefix dest
+    local want="$1" section dest prefix dir
 
-    while IFS='|' read -r prefix dest; do
+    while IFS='|' read -r section dest prefix; do
+        [ "$section" = "$want" ] || continue
+        dir="$(dirname "$dest")"
+        [ ! -L "$dir" ] || continue
         remove_legacy_managed_link "$dest" "$DOTFILES_DIR/$prefix"
-        remove_empty_legacy_dir "$(dirname "$dest")"
+        remove_empty_legacy_dir "$dir"
     done <<EOF
 $(dot_legacy_targets)
 EOF
@@ -206,7 +209,7 @@ dot_progress_section "Terminal configurations"
 apply_link_targets terminal
 link_executables "$DOTFILES_DIR/terminal/bin" "$HOME/.local/bin"
 apply_render_targets terminal
-remove_legacy_targets
+remove_legacy_targets terminal
 
 dot_progress_section "Editor configurations"
 apply_link_targets editor

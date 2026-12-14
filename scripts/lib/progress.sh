@@ -78,43 +78,6 @@ dot_progress_locale_is_utf8() {
     esac
 }
 
-dot_progress_spinner_glyph() {
-    local frame_index="$1"
-    case $((frame_index % 10)) in
-        0) printf '⠋' ;;
-        1) printf '⠙' ;;
-        2) printf '⠹' ;;
-        3) printf '⠸' ;;
-        4) printf '⠼' ;;
-        5) printf '⠴' ;;
-        6) printf '⠦' ;;
-        7) printf '⠧' ;;
-        8) printf '⠇' ;;
-        *) printf '⠏' ;;
-    esac
-}
-
-dot_progress_spinner_frame() {
-    local frame_index="$1"
-    local status_text=""
-    local offset=""
-
-    if dot_progress_locale_is_utf8; then
-        for offset in 0 3 6 9; do
-            status_text="${status_text}$(dot_progress_spinner_glyph "$((frame_index + offset))")"
-        done
-        printf '%s' "$status_text"
-    else
-        # shellcheck disable=SC1003
-        case $((frame_index % 4)) in
-            0) printf '|/-\\' ;;
-            1) printf '/-\\|' ;;
-            2) printf '-\\|/' ;;
-            *) printf '\\|/-' ;;
-        esac
-    fi
-}
-
 dot_progress_terminal_columns() {
     local cols='80'
     if command -v tput >/dev/null 2>&1; then
@@ -147,14 +110,11 @@ dot_progress_truncate_text() {
     printf '%s...' "${text:0:$((max_length - 3))}"
 }
 
-dot_progress_render_spinner_line() {
+dot_progress_spinner_label() {
     local label="$1"
-    local frame="$2"
-    local elapsed="$3"
     local cols
     local reserved_width=20
     local max_label_width
-    local display_label
 
     cols="$(dot_progress_terminal_columns)"
     max_label_width=$((cols - reserved_width))
@@ -162,8 +122,7 @@ dot_progress_render_spinner_line() {
         max_label_width=10
     fi
 
-    display_label="$(dot_progress_truncate_text "$label" "$max_label_width")"
-    printf '\r\033[2K%b[%-4s]%b %s (%s)' "$DOT_PROGRESS_BLUE" "$frame" "$DOT_PROGRESS_RESET" "$display_label" "$elapsed"
+    dot_progress_truncate_text "$label" "$max_label_width"
 }
 
 dot_progress_clear_spinner_line() {
@@ -192,7 +151,8 @@ dot_progress_run_step() {
     local step_status=0
     local command_pid=""
     local frame_index=0
-    local frame=""
+    local frame="" display_label=""
+    local -a frames
     local elapsed=""
     local output_text=""
     local bash_monitor_was_on=0
@@ -252,13 +212,23 @@ dot_progress_run_step() {
         "$@" >"$output_file" 2>&1 &
         command_pid=$!
 
+        # Draw in-process. Recheck width and elapsed time once per cycle.
+        if dot_progress_locale_is_utf8; then
+            frames=(⠋⠸⠦⠏ ⠙⠼⠧⠋ ⠹⠴⠇⠙ ⠸⠦⠏⠹ ⠼⠧⠋⠸ ⠴⠇⠙⠼ ⠦⠏⠹⠴ ⠧⠋⠸⠦ ⠇⠙⠼⠧ ⠏⠹⠴⠇)
+        else
+            # shellcheck disable=SC1003
+            frames=('|/-\' '/-\|' '-\|/' '\|/-')
+        fi
         while kill -0 "$command_pid" 2>/dev/null; do
             if [ "$interrupted_signal" -ne 0 ]; then
                 break
             fi
 
             if [ $((frame_index % 10)) -eq 0 ]; then
-                process_state="$(ps -o stat= -p "$command_pid" 2>/dev/null | awk '{print $1}' || true)"
+                display_label="$(dot_progress_spinner_label "$label")"
+                elapsed="$(dot_progress_format_time "$((SECONDS - step_start))")"
+                process_state="$(ps -o stat= -p "$command_pid" 2>/dev/null || true)"
+                process_state="${process_state//[[:space:]]/}"
                 case "$process_state" in
                     T*)
                         paused_for_tty=1
@@ -270,9 +240,8 @@ dot_progress_run_step() {
                 esac
             fi
 
-            frame="$(dot_progress_spinner_frame "$frame_index")"
-            elapsed="$(dot_progress_format_time "$((SECONDS - step_start))")"
-            dot_progress_render_spinner_line "$label" "$frame" "$elapsed"
+            frame="${frames[frame_index % ${#frames[@]}]}"
+            printf '\r\033[2K%b[%-4s]%b %s (%s)' "$DOT_PROGRESS_BLUE" "$frame" "$DOT_PROGRESS_RESET" "$display_label" "$elapsed"
             frame_index=$((frame_index + 1))
             sleep 0.1
         done

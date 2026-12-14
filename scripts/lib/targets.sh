@@ -4,9 +4,8 @@
 # pipe-separated; sources are relative to DOTFILES_DIR, and a condition is the
 # name of a 0/1 setup variable or "-" for always.
 #
-# biome.json and tsconfig.json are shared base configs: other repositories
-# "extends" them through ~/.config/biome and ~/.config/typescript (or ../dot),
-# so neither tool reading those paths on its own does not make them unused.
+# Bun reads global preferences from ~/.bunfig.toml. Other repositories still
+# extend the shared Biome and TypeScript configs, even though dot uses Bun.
 
 # section|condition|source|destination
 dot_link_targets() {
@@ -24,6 +23,7 @@ dot_link_targets() {
         terminal - terminal/fastfetch.jsonc "$HOME/.config/fastfetch/config.jsonc" \
         terminal - terminal/statusline "$HOME/.config/ccstatusline/settings.json" \
         terminal - terminal/ghostty "$HOME/Library/Application Support/com.mitchellh.ghostty/config" \
+        terminal - terminal/rex/init.lua "$HOME/.config/rex/init.lua" \
         terminal - terminal/yt-dlp "$HOME/.config/yt-dlp/config" \
         terminal - terminal/agent-browser.chrome.json "$HOME/.agent-browser/chrome.json" \
         terminal - bunfig.toml "$HOME/.bunfig.toml" \
@@ -50,11 +50,11 @@ dot_render_targets() {
         system DOT_ENABLE_DIA system/launchagents/com.u29dc.dia-cdp.plist.template "$HOME/Library/LaunchAgents/com.u29dc.dia-cdp.plist" "Dia CDP LaunchAgent"
 }
 
-# Retired destinations: source prefix|destination. Links that still point into
-# the prefix are removed, then their directory if it became empty.
+# section|destination|former source prefix. The section determines when setup
+# runs cleanup. The original source identifies links we own, even if dangling.
 dot_legacy_targets() {
-    printf '%s|%s\n' \
-        terminal "$HOME/.config/neofetch/config.conf"
+    printf '%s|%s|%s\n' \
+        terminal "$HOME/.config/neofetch/config.conf" terminal
 }
 
 dot_target_enabled() {

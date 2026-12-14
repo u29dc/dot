@@ -5,22 +5,17 @@
 #
 # Merged into ~/.codex/config.toml by scripts/codex.sh. Values here win, except:
 # model, model_reasoning_effort and service_tier only seed new machines (they
-# are changed in-app); plugins, marketplaces, projects and existing mcp_servers
-# entries stay app-owned. The ChatGPT app writes its own node_repl and
+# are changed in-app). Desktop preferences, plugins, marketplaces, projects and
+# existing mcp_servers entries stay app-owned. The app writes its own node_repl and
 # computer-use MCP servers, so app-internal paths do not belong here. Keys the
 # template stops managing are listed in RETIRED in scripts/merge_agent_config.py.
 
-model = "gpt-6.1-sol"
-# Smaller windows cost less usage per turn; gpt-6.1-sol defaults to 500k and
-# compacting at 270k keeps a margin below the 95% effective window (285k).
-model_context_window = 300000
-model_auto_compact_token_limit = 270000
-
+# Start new installs on Sol. Let each selected model set its window and compaction threshold.
+model = "gpt-6.2-sol"
 service_tier = "default"
 
 model_reasoning_effort = "medium"
 model_reasoning_summary = "concise"
-model_verbosity = "low"
 plan_mode_reasoning_effort = "high"
 
 approval_policy = "never"
@@ -30,7 +25,7 @@ web_search = "live"
 
 background_terminal_max_timeout = 1800000
 file_opener = "cursor"
-project_doc_fallback_filenames = ["AGENTS.md", "CLAUDE.md", "README.md", "CONTEXT.md"]
+project_doc_fallback_filenames = ["CLAUDE.md", "README.md", "CONTEXT.md"]
 project_doc_max_bytes = 64000
 show_raw_agent_reasoning = true
 suppress_unstable_features_warning = true
@@ -39,7 +34,6 @@ notify = ["__CODEX_NOTIFY_COMMAND__", "turn-ended"]
 
 [shell_environment_policy]
 ignore_default_excludes = false
-inherit = "all"
 
 [shell_environment_policy.set]
 CHO = "__TOOLS_HOME__/cho/cho"
@@ -47,9 +41,7 @@ FIN = "__TOOLS_HOME__/fin/fin"
 LET = "__TOOLS_HOME__/let/let"
 TAO = "__TOOLS_HOME__/tao/tao"
 
-# Only flags that differ from Codex defaults; `codex features list` shows the
-# rest (apps, fast_mode, goals, guardian_approval, hooks, multi_agent,
-# shell_snapshot and unified_exec are stable and on by default).
+# Check defaults with `codex features list` in an empty CODEX_HOME.
 [features]
 memories = true
 prevent_idle_sleep = true
@@ -60,7 +52,6 @@ max_depth = 2
 
 [history]
 max_bytes = 100000000
-persistence = "save-all"
 
 [notice]
 hide_full_access_warning = true
@@ -99,6 +90,7 @@ enabled = true
 [plugins."browser@openai-bundled"]
 enabled = true
 
+# The CLI treats this table as opaque. Only seed preferences absent from the app.
 [desktop]
 default-service-tier = "fast"
 followUpQueueMode = "steer"

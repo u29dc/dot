@@ -1,5 +1,5 @@
 {
-	"$schema": "https://raw.githubusercontent.com/fastfetch-cli/fastfetch/2.67.1/doc/json_schema.json",
+	"$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
 	"logo": {
 		"type": "builtin",
 		"color": {
@@ -11,11 +11,11 @@
 			"6": "@8",
 			"7": "@8",
 			"8": "@8",
-			"9": "@8"
-		}
+			"9": "@8",
+		},
 	},
 	"general": {
-		"detectVersion": true
+		"detectVersion": true,
 	},
 	"display": {
 		"separator": ": ",
@@ -24,14 +24,14 @@
 			"keys": "@8",
 			"title": "@8",
 			"output": "@8",
-			"separator": "@8"
+			"separator": "@8",
 		},
 		"size": {
 			"binaryPrefix": "iec",
 			"maxPrefix": "MB",
 			"ndigits": 0,
-			"spaceBeforeUnit": "never"
-		}
+			"spaceBeforeUnit": "never",
+		},
 	},
 	"modules": [
 		{
@@ -40,37 +40,37 @@
 			"color": {
 				"user": "@8",
 				"at": "@8",
-				"host": "@8"
-			}
+				"host": "@8",
+			},
 		},
 		{
 			"type": "separator",
 			"string": "-",
 			"outputColor": "@8",
-			"times": 0
+			"times": 0,
 		},
 		{
 			"type": "os",
-			"format": "{pretty-name} {arch}"
+			"format": "{pretty-name} {arch}",
 		},
 		"host",
 		{
 			"type": "kernel",
-			"format": "{release}"
+			"format": "{release}",
 		},
 		{
 			"type": "shell",
-			"format": "{pretty-name}{?version} {version}{?}"
+			"format": "{pretty-name}{?version} {version}{?}",
 		},
 		"terminal",
 		{
 			"type": "cpu",
 			"temp": false,
-			"format": "{name} ({cores-logical}){?freq-max} @ {freq-max}{?}"
+			"format": "{name} ({cores-logical}){?freq-max} @ {freq-max}{?}",
 		},
 		{
 			"type": "memory",
-			"format": "{used} / {total}"
-		}
-	]
+			"format": "{used} / {total}",
+		},
+	],
 }

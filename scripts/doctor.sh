@@ -134,7 +134,7 @@ check_repository() {
     local section condition src dest label
 
     heading "Repository"
-    for src in setup.env.example homebrew/Brewfile.primary agents/claude.json agents/codex.toml shell/zsh/zshrc.local.example shell/fish/local.fish.example; do
+    for src in setup.env.example homebrew/Brewfile.primary agents/claude.json agents/codex.toml agents/cursor.json shell/zsh/zshrc.local.example shell/fish/local.fish.example; do
         [ -f "$DOTFILES_DIR/$src" ] || fail "required file missing: $src"
     done
     while IFS='|' read -r section condition src dest; do
@@ -208,10 +208,11 @@ EOF
         case "$(basename "$tool")" in .* | _*) continue ;; esac
         check_symlink "$HOME/.local/bin/$(basename "$tool")" "$tool"
     done
-    while IFS='|' read -r prefix dest; do
-        if [ -L "$dest" ]; then
-            warn "retired link remains (setup removes it): $dest"
-        fi
+    while IFS='|' read -r section dest prefix; do
+        [ -L "$dest" ] && [ ! -L "$(dirname "$dest")" ] || continue
+        case "$(readlink "$dest")" in
+            "$DOTFILES_DIR/$prefix" | "$DOTFILES_DIR/$prefix"/*) warn "retired link remains (setup removes it): $dest" ;;
+        esac
     done <<EOF
 $(dot_legacy_targets)
 EOF
@@ -276,6 +277,20 @@ check_tools() {
     done
 }
 
+check_agent_config() {
+    local sync="$1" dest="$2" template="$3" label="$4"
+    # The dry-run merge validates both files and reports only managed changes.
+    if ! "$sync" "$dest"; then
+        status=1
+    elif [ ! -f "$dest" ]; then
+        fail "$label missing: $dest"
+    elif [ -L "$dest" ]; then
+        warn "Legacy symlink for $label; rerun setup to make it local"
+    elif [ "$DOT_AGENT_CONFIG_CHANGED" != 0 ]; then
+        warn "Pending changes to $label from agents/$template; rerun setup to apply"
+    fi
+}
+
 check_agents() {
     local config="$HOME/.codex/config.toml"
     local source module_dir
@@ -285,20 +300,11 @@ check_agents() {
         warn "agent checks skipped without uv"
         return
     fi
-    if [ -L "$HOME/.claude/settings.json" ]; then
-        warn "Claude settings are still a symlink; rerun setup to make them local"
-    fi
-    if json_valid "$HOME/.claude/settings.json"; then
-        ok "Claude settings parse as JSON"
-    else
-        fail "Claude settings missing or invalid: $HOME/.claude/settings.json"
-    fi
-    sync_claude_settings || status=1
-    [ "$DOT_AGENT_CONFIG_CHANGED" = 0 ] || warn "Claude settings differ from agents/claude.json; rerun setup to apply"
+    check_agent_config sync_claude_settings "$HOME/.claude/settings.json" claude.json "Claude settings"
+    check_agent_config sync_cursor_config "$HOME/.cursor/cli-config.json" cursor.json "Cursor CLI config"
 
     if dot_truthy "$DOT_ENABLE_CODEX_CONFIG"; then
-        sync_codex_config || status=1
-        [ "$DOT_AGENT_CONFIG_CHANGED" = 0 ] || warn "Codex config differs from agents/codex.toml; rerun setup to apply"
+        check_agent_config sync_codex_config "$config" codex.toml "Codex config"
         # The ChatGPT app owns these paths; stale ones break browser use.
         check_executable_path "$(config_get "$config" notify.0)" "Codex notify command"
         check_executable_path "$(config_get "$config" mcp_servers.node_repl.command)" "Codex node REPL command"
@@ -431,7 +437,10 @@ check_git() {
     else
         warn "Git allowed signers file empty or missing"
     fi
-    if ssh -T -o BatchMode=yes -o ConnectTimeout=10 git@github.com 2>&1 | grep -Eq "successfully authenticated|Hi .*!"; then
+    # BatchMode does not prevent an SSH agent from waiting for native approval.
+    if dot_truthy "${DOT_DOCTOR_SKIP_SSH:-0}"; then
+        dot_progress_skip "GitHub SSH authentication (DOT_DOCTOR_SKIP_SSH=1)"
+    elif ssh -T -o BatchMode=yes -o ConnectTimeout=10 git@github.com 2>&1 | grep -Eq "successfully authenticated|Hi .*!"; then
         ok "GitHub SSH authenticated"
     else
         warn "GitHub SSH did not authenticate in batch mode"

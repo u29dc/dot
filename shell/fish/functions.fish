@@ -45,23 +45,23 @@ function eza --wraps eza
 end
 
 function ls --wraps eza
-    eza --icons -I (printf 'Icon\r') $argv
+    eza -I (printf 'Icon\r') $argv
 end
 
 function ll --wraps eza
-    eza --icons -la $argv
+    eza -la $argv
 end
 
 function lt --wraps eza
-    eza --icons --tree $argv
+    eza --tree $argv
 end
 
 function tree --wraps eza
-    eza --icons -T $argv
+    eza -T $argv
 end
 
 function treed --wraps eza
-    eza --icons -T --only-dirs $argv
+    eza -T --only-dirs $argv
 end
 
 function htop --wraps btm
@@ -151,78 +151,6 @@ function obsidian
     end
 end
 
-function _local_biome_info
-    set -l repo_root $argv[1]
-    pushd "$repo_root" >/dev/null
-    or return 1
-
-    command bun --no-install --eval '
-        import path from "node:path";
-        import { createRequire } from "node:module";
-
-        const require = createRequire(process.cwd() + "/noop.js");
-
-        try {
-            const pkgPath = require.resolve("@biomejs/biome/package.json");
-            const pkg = require(pkgPath);
-            const binRel = typeof pkg.bin === "string" ? pkg.bin : pkg.bin?.biome;
-
-            if (!pkg.version || !binRel) {
-                process.exit(1);
-            }
-
-            console.log(`${pkg.version}\t${path.resolve(path.dirname(pkgPath), binRel)}`);
-        } catch {
-            process.exit(1);
-        }
-    '
-    set -l command_status $status
-    popd >/dev/null
-    return $command_status
-end
-
-function bup
-    set -l repo_root ""
-    set -l biome_info ""
-    set -l biome_before ""
-    set -l biome_after ""
-    set -l biome_bin ""
-
-    if command git rev-parse --is-inside-work-tree >/dev/null 2>&1
-        set repo_root (command git rev-parse --show-toplevel 2>/dev/null)
-    end
-
-    if test -z "$repo_root"
-        set repo_root "$PWD"
-    end
-
-    if test -f "$repo_root/biome.json"; or test -f "$repo_root/biome.jsonc"
-        set biome_info (_local_biome_info "$repo_root" 2>/dev/null)
-        if test -n "$biome_info"
-            set -l biome_fields (string split \t -- "$biome_info")
-            set biome_before "$biome_fields[1]"
-            set biome_bin "$biome_fields[2]"
-        end
-    end
-
-    command bun update --latest
-    or return $status
-
-    if test -n "$biome_before"
-        set biome_info (_local_biome_info "$repo_root" 2>/dev/null)
-        if test -n "$biome_info"
-            set -l biome_fields (string split \t -- "$biome_info")
-            set biome_after "$biome_fields[1]"
-            set biome_bin "$biome_fields[2]"
-        end
-    end
-
-    if test -n "$biome_before"; and test -n "$biome_after"; and test "$biome_before" != "$biome_after"; and test -x "$biome_bin"
-        pushd "$repo_root" >/dev/null
-        or return 1
-        command "$biome_bin" migrate --write
-        set -l migrate_status $status
-        popd >/dev/null
-        return $migrate_status
-    end
+function bup --wraps bun
+    command bun update --latest $argv
 end

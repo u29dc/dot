@@ -7,7 +7,7 @@ allowed-tools: Bash, Read, Write, Glob, Grep, Edit
 
 # Align
 
-Audit and enforce project baseline standards from the global agent policy (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`) using canonical templates under this skill's `references/` directory, including the canonical repo-level agent-doc template at `references/templates/AGENTS.md`. Paths below are relative to this skill's directory, not to the project being aligned.
+Audit and enforce project baseline standards using canonical templates under this skill's `references/` directory, including the canonical repo-level agent-doc template at `references/templates/AGENTS.md`. Paths below are relative to this skill's directory, not to the project being aligned.
 
 ## How to Use
 
@@ -47,27 +47,27 @@ Optional: `$ARGUMENTS`
 
 ### package.json
 
-- MUST enforce field order:
-  `name > version > type > private > workspaces > repository > scripts > devDependencies > dependencies`
+- MUST enforce field order: `name > version > type > private > workspaces > repository > scripts > devDependencies > dependencies`
 - MUST enforce script namespace `util:*`.
 - MUST include `prepare` hook for husky when hooks are used.
 - MUST set typecheck script:
-  - default: `bunx tsgo --noEmit`
-  - svelte default: `bunx svelte-kit sync && bunx tsgo --noEmit && bunx svelte-check --tsconfig ./tsconfig.json`
+    - default: `bunx tsgo --noEmit`
+    - svelte default: `bunx svelte-kit sync && bunx tsgo --noEmit && bunx svelte-check --tsconfig ./tsconfig.json`
 - SHOULD preserve existing compatible variants (`svelte-check-rs`, custom tsconfig).
 
 ### Core config files
 
 - MUST align `commitlint.config.js` with conventional base + scoped rules.
 - MUST align `lint-staged.config.js` to run full quality gate.
-- MUST align `biome.json` to extend global config.
+- MUST align `bunfig.toml` with native Bun `[fmt]` (`bun fmt`) and `[lint]` (`bun lint`) baseline config.
+- Verify native lint support with `bun --help` before using the template command. For older Bun versions, use the project's compatible linter or the pinned Oxlint adapter in the dotfiles repo. Run the resulting lint script and check that it rejects a deliberate rule violation.
 - MUST align `tsconfig.json` strict-mode baseline and alias contract.
 - MUST align `.gitignore` baseline patterns.
 - MUST align `.husky/pre-commit` and `.husky/commit-msg` hooks.
 
 ### AGENTS.md
 
-- MUST treat `templates/AGENTS.md` as the canonical root agent-doc template.
+- MUST treat `references/templates/AGENTS.md` as the canonical root agent-doc template.
 - MUST keep root agent docs repo-wide, concise, and operational.
 - SHOULD mirror to `CLAUDE.md` only when needed for tool compatibility.
 - SHOULD keep `README.md` human-facing unless the repository is intentionally agent-first.

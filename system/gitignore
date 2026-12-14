@@ -1,6 +1,6 @@
 # Global Git ignore, linked to ~/.config/git/ignore (Git's default location).
-# Keep this to operating-system metadata; project artifacts belong in each
-# repository's own .gitignore.
+# Keep this to operating-system metadata and machine-local agent settings;
+# project artifacts belong in each repository's own .gitignore.
 
 .DS_Store
 ._*
@@ -11,3 +11,5 @@
 .fseventsd
 .TemporaryItems
 .DocumentRevisions-V100
+
+**/.claude/settings.local.json

@@ -7,33 +7,58 @@ import copy
 import datetime
 import json
 from pathlib import Path
-
-try:
-    import tomllib
-except ModuleNotFoundError:
-    import tomli as tomllib
+import tomllib
 
 # Tables the agent apps write at runtime: live entries win, template entries
 # only supply missing defaults.
-RUNTIME = {'toml': {'plugins', 'marketplaces', 'projects'}, 'json': {'enabledPlugins', 'extraKnownMarketplaces'}}
+RUNTIME = {'toml': {'plugins', 'marketplaces', 'projects', 'desktop'}, 'json': {'enabledPlugins', 'extraKnownMarketplaces'}}
 # Server definitions are atomic; merging fields across two definitions could
 # combine a stdio command with an HTTP url.
 ATOMIC = {'toml': {'mcp_servers'}, 'json': {'mcpServers'}}
 # Model choices are changed in-app; the template seeds them for new machines.
 SEED = {'toml': {'model', 'model_reasoning_effort', 'service_tier'}, 'json': {'model'}}
-# Keys the templates once wrote and no longer manage. Merges never delete live
-# keys otherwise, so a dropped key would keep its stale value forever.
+# Cursor stores credentials and runtime state alongside preferences. Only these
+# two switches belong to dotfiles, even if a template includes other fields.
+CURSOR_FLAGS = ('attributeCommitsToAgent', 'attributePRsToAgent')
+
+# Only retire former template values. Preserve subsequent local choices; use
+# Ellipsis for obsolete keys that are invalid regardless of their value.
 RETIRED = {
     'toml': {
-        ('personality',),  # deprecated: friendly/pragmatic no longer select a style
-        ('agents', 'max_threads'),  # legacy alias of agents.max_concurrent_threads_per_session
-        ('agents', 'job_max_runtime_seconds'),  # removed from the config schema
-        ('shell_environment_policy', 'set', 'BUF'),  # retired managed tools
-        ('shell_environment_policy', 'set', 'GRN'),
-        ('shell_environment_policy', 'set', 'PDF'),
+        ('personality',): 'pragmatic',
+        ('agents', 'max_threads'): ...,  # legacy alias of max_concurrent_threads_per_session
+        ('agents', 'job_max_runtime_seconds'): ...,
+        ('shell_environment_policy', 'set', 'BUF'): ...,
+        ('shell_environment_policy', 'set', 'GRN'): ...,
+        ('shell_environment_policy', 'set', 'PDF'): ...,
+        ('model_context_window',): 300000,
+        ('model_auto_compact_token_limit',): 270000,
+        ('model_verbosity',): 'low',
+        ('shell_environment_policy', 'inherit'): 'all',
+        ('history', 'persistence'): 'save-all',
+        ('review_model',): 'gpt-5.5',
+        ('model_supports_reasoning_summaries',): ...,
+        ('features', 'apply_patch_freeform'): True,
+        ('features', 'external_migration'): False,
+        ('features', 'js_repl'): False,
+        ('features', 'terminal_resize_reflow'): True,
+        ('features', 'multi_agent'): True,
+        **{('features', key): True for key in (
+            'apps', 'fast_mode', 'goals', 'guardian_approval', 'hooks', 'shell_snapshot', 'unified_exec',
+        )},
     },
     'json': {
-        ('env', 'DISABLE_AUTO_COMPACT'),  # superseded by autoCompactEnabled
+        ('env', 'DISABLE_AUTO_COMPACT'): '1',
+        ('autoCompactEnabled',): True,
+        ('alwaysThinkingEnabled',): True,
+        ('autoUpdatesChannel',): 'latest',
+        ('sandbox', 'enabled'): False,
+        ('statusLine', 'padding'): 0,
+        ('teammateMode',): 'in-process',
+        ('theme',): 'dark',
+        ('extraKnownMarketplaces', 'claude-plugins-official'): {
+            'source': {'source': 'github', 'repo': 'anthropics/claude-plugins-official'},
+        },
     },
 }
 
@@ -45,7 +70,28 @@ def merge(base, overlay):
     return result
 
 
+def retire(data, path, previous):
+    key, *rest = path
+    value = data.get(key)
+    if rest:
+        if isinstance(value, dict) and value:
+            retire(value, rest, previous)
+            if not value:
+                del data[key]
+    elif previous is ... or (type(value) is type(previous) and value == previous):
+        data.pop(key, None)
+
+
 def compose(live, managed, kind):
+    if kind == 'cursor':
+        flags = managed.get('attribution')
+        if not isinstance(flags, dict) or not all(isinstance(flags.get(key), bool) for key in CURSOR_FLAGS):
+            raise ValueError('Cursor template must specify both attribution booleans')
+        current = live.get('attribution', {})
+        if not isinstance(current, dict) or any(key in current and not isinstance(current[key], bool) for key in CURSOR_FLAGS):
+            raise ValueError('Invalid Cursor attribution settings')
+        return {**live, 'attribution': {**current, **{key: flags[key] for key in CURSOR_FLAGS}}}
+
     # Deep copy: retiring keys below must never mutate the caller's live data.
     result = merge(copy.deepcopy(live), managed)
     for key in RUNTIME[kind] & live.keys():
@@ -56,12 +102,8 @@ def compose(live, managed, kind):
             result[key] = {**template, **live[key]}
     for key in SEED[kind] & live.keys():
         result[key] = live[key]
-    for path in RETIRED[kind]:
-        parent = result
-        for part in path[:-1]:
-            parent = parent.get(part) if isinstance(parent, dict) else None
-        if isinstance(parent, dict):
-            parent.pop(path[-1], None)
+    for path, previous in RETIRED[kind].items():
+        retire(result, path, previous)
     return result
 
 
@@ -109,32 +151,33 @@ def toml_dump(data):
 
 
 def changes(before, after, path=()):
-    """Yield (dotted key, old, new) for every leaf that differs."""
+    """Report changed preference names without printing private values."""
     if isinstance(before, dict) and isinstance(after, dict):
         for key in sorted(before.keys() | after.keys()):
             yield from changes(before.get(key), after.get(key), path + (key,))
     elif before != after:
-        yield '.'.join(path), before, after
+        yield '.'.join(path)
 
 
-def describe(value):
-    text = '<unset>' if value is None else json.dumps(value, ensure_ascii=False)
-    text = text.replace(str(Path.home()), '~')
-    return text if len(text) <= 80 else text[:77] + '...'
+def unique_object(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError('Duplicate JSON key; refusing to discard a value')
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('kind', choices=['json', 'toml'])
+    parser.add_argument('kind', choices=['json', 'toml', 'cursor'])
     parser.add_argument('managed', type=Path)
     parser.add_argument('live', type=Path)
-    parser.add_argument('output', type=Path)
+    parser.add_argument('output', type=Path, nargs='?', help='omit to check without writing a copy')
     parser.add_argument('--var', action='append', default=[], metavar='NAME=VALUE', help='placeholder value for __NAME__ in the template')
     parser.add_argument('--report', action='store_true', help='list changed keys after the status line')
     args = parser.parse_args()
 
     def parse(text, origin):
-        value = json.loads(text) if args.kind == 'json' else tomllib.loads(text)
+        value = tomllib.loads(text) if args.kind == 'toml' else json.loads(text, object_pairs_hook=unique_object)
         if not isinstance(value, dict):
             raise ValueError(f'{origin}: configuration must be an object')
         return value
@@ -143,12 +186,14 @@ def main():
     managed = parse(render(args.managed.read_text(), variables), args.managed)
     live = parse(args.live.read_text(), args.live) if args.live.exists() else {}
     result = compose(live, managed, args.kind)
-    args.output.write_text(json.dumps(result, indent=2) + '\n' if args.kind == 'json' else toml_dump(result))
+    output = toml_dump(result) if args.kind == 'toml' else json.dumps(result, indent=2, allow_nan=False) + '\n'
+    if args.output is not None:
+        args.output.write_text(output)
 
     print('unchanged' if args.live.exists() and result == live else 'changed')
     if args.report:
-        for key, old, new in changes(live, result):
-            print(f'{key}: {describe(old)} -> {describe(new)}')
+        for key in changes(live, result):
+            print(key)
 
 
 if __name__ == '__main__':

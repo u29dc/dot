@@ -4,9 +4,8 @@
 		"CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1",
 		"CLAUDE_CODE_EFFORT_LEVEL": "max",
 		"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
-		"CLAUDE_CODE_SUBAGENT_MODEL": "opus[1m]"
+		"CLAUDE_CODE_SUBAGENT_MODEL": "opus"
 	},
-	"autoCompactEnabled": true,
 	"attribution": {
 		"commit": "",
 		"pr": ""
@@ -14,38 +13,22 @@
 	"permissions": {
 		"defaultMode": "auto"
 	},
-	"model": "opus[1m]",
+	"model": "opus",
 	"statusLine": {
 		"type": "command",
-		"command": "bunx -y ccstatusline@latest",
-		"padding": 0
+		"command": "bunx -y ccstatusline@latest"
 	},
 	"enabledPlugins": {
 		"rust-analyzer-lsp@claude-plugins-official": true,
 		"figma@claude-plugins-official": true
 	},
-	"extraKnownMarketplaces": {
-		"claude-plugins-official": {
-			"source": {
-				"source": "github",
-				"repo": "anthropics/claude-plugins-official"
-			}
-		}
-	},
 	"outputStyle": "Explanatory",
 	"viewMode": "verbose",
-	"sandbox": {
-		"enabled": false
-	},
 	"spinnerTipsEnabled": false,
-	"alwaysThinkingEnabled": true,
-	"autoUpdatesChannel": "latest",
 	"tui": "fullscreen",
 	"voice": {
 		"enabled": true
 	},
 	"showThinkingSummaries": true,
-	"skipDangerousModePermissionPrompt": true,
-	"theme": "dark",
-	"teammateMode": "in-process"
+	"skipDangerousModePermissionPrompt": true
 }

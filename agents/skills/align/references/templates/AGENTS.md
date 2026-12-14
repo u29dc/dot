@@ -57,13 +57,13 @@ Content priority:
 
 ## 3. Stack
 
-| Layer | Choice | Notes |
-| --- | --- | --- |
-| Runtime | Rust 2024 + `tokio` | workspace with strict lints and async services |
-| CLI | `clap` | JSON-first non-interactive command surface |
-| Storage | SQLite via `rusqlite` | local state under `~/.tools/example/` |
-| Validation | `cargo test`, `cargo clippy`, `bun run util:check` | required before completion |
-| Release | Bun wrapper around Cargo | installs release artifacts to a local tools directory |
+| Layer      | Choice                                             | Notes                                                 |
+| ---------- | -------------------------------------------------- | ----------------------------------------------------- |
+| Runtime    | Rust 2024 + `tokio`                                | workspace with strict lints and async services        |
+| CLI        | `clap`                                             | JSON-first non-interactive command surface            |
+| Storage    | SQLite via `rusqlite`                              | local state under `~/.tools/example/`                 |
+| Validation | `cargo test`, `cargo clippy`, `bun run util:check` | required before completion                            |
+| Release    | Bun wrapper around Cargo                           | installs release artifacts to a local tools directory |
 
 <!--
 Omit this section if the repository is small and the stack is obvious from the commands plus structure.

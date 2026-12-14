@@ -10,7 +10,9 @@ brew "atuin"
 brew "tmux"
 brew "broot"
 
-cask "ghostty@tip"
+# Keep existing channels on either Mac. Use the shared defaults on new installs.
+cask ((HOMEBREW_CASKROOM/"ghostty").directory? ? "ghostty" : "ghostty@tip")
+cask "rex-app"
 cask "font-fira-code"
 cask "font-jetbrains-mono-nerd-font"
 cask "font-new-computer-modern"
@@ -28,7 +30,7 @@ brew "gitingest"
 # 20 Editors and browsers
 brew "neovim"
 
-cask "cursor"
+cask "grok-build-app" # formerly Cursor
 cask "google-chrome"
 cask "zed@preview"
 cask "thebrowsercompany-dia"
@@ -44,6 +46,7 @@ brew "cmake"
 brew "typst"
 brew "uv"
 brew "python"
+brew "pipx"
 brew "ruff"
 
 # 40 CLI utilities and data tools
@@ -103,8 +106,10 @@ brew "getagentseal/codeburn/codeburn", trusted: true
 brew "higgsfield-ai/tap/higgsfield", trusted: true
 brew "openclaw/tap/gogcli", trusted: true
 brew "whisperkit-cli"
-brew "vercel"
 
+cask "vercel"
+cask "cursor-cli"
+cask ((HOMEBREW_CASKROOM/"t3-code@nightly").directory? ? "t3-code@nightly" : "t3-code")
 cask "codex"
 cask "chatgpt"
 cask "claude"
@@ -115,7 +120,9 @@ cask "opencode-desktop"
 
 # 70 Work and productivity
 brew "gnupg"
+brew "bitwarden-cli"
 
+cask "bitwarden"
 cask "1password-cli"
 # Keep the package channel aligned with this machine's existing app data.
 onepassword_casks = { "stable" => "1password", "beta" => "1password@beta", "nightly" => "1password@nightly" }

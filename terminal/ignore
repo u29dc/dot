@@ -28,7 +28,6 @@ out/
 
 # Cache & Linting
 .cache/
-.biome/
 .eslintcache
 
 # Environment & Secrets

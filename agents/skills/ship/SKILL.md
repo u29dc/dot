@@ -7,8 +7,7 @@ allowed-tools: Bash, Read, Write, Glob, Grep, Edit
 
 # Ship
 
-Commit changes with deterministic batching and execute safe repository-specific pull request flow.
-If the user invokes this skill without extra instructions, assume the task is to commit the relevant local changes and push the current branch to its configured remote.
+Commit changes with deterministic batching and execute safe repository-specific pull request flow. If the user invokes this skill without extra instructions, assume the task is to commit the relevant local changes and push the current branch to its configured remote.
 
 ## How to Use
 

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-wrapper_path="$(/bin/realpath "${BASH_SOURCE[0]}")"
-DOTFILES_DIR="${DOTFILES_DIR:-$(cd "$(dirname "$wrapper_path")/../.." && pwd -P)}"
-export DOTFILES_DIR
+if [ -z "${DOTFILES_DIR:-}" ]; then
+    wrapper_path="$(/bin/realpath "${BASH_SOURCE[0]}")"
+    export DOTFILES_DIR="${wrapper_path%/terminal/bin/upd}"
+fi
 # shellcheck source=shell/zsh/functions/update.sh
 source "$DOTFILES_DIR/shell/zsh/functions/update.sh"
 

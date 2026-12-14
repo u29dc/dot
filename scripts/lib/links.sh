@@ -8,8 +8,8 @@ dot_manifest_append() {
     local backup="${4:-}"
 
     dot_dry_run && return 0
-    mkdir -p "$DOT_BACKUP_DIR"
     if [ ! -f "$DOT_BACKUP_MANIFEST" ]; then
+        mkdir -p "$DOT_BACKUP_DIR"
         printf 'action\tsource\tdestination\tbackup\n' >"$DOT_BACKUP_MANIFEST"
     fi
     printf '%s\t%s\t%s\t%s\n' "$action" "$src" "$dest" "$backup" >>"$DOT_BACKUP_MANIFEST"
@@ -27,7 +27,7 @@ backup_existing_target() {
     rel="${dest#/}"
     backup="$DOT_BACKUP_DIR/$rel"
     dot_progress_status "BACKUP" "$DOT_PROGRESS_YELLOW" "$dest -> $backup"
-    dot_ensure_dir "$(dirname "$backup")"
+    dot_ensure_dir "${backup%/*}"
 
     if dot_dry_run; then
         dot_manifest_append "$action" "$src" "$dest" "$backup"
@@ -55,8 +55,9 @@ backup_copy_target() {
     dot_progress_status "BACKUP" "$DOT_PROGRESS_YELLOW" "$dest -> $backup"
     dot_dry_run && return 0
 
-    mkdir -p "$(dirname "$backup")"
-    cp -pL "$dest" "$backup"
+    mkdir -p "${backup%/*}" || return 1
+    cp -pL "$dest" "$backup" || return 1
+    chmod 600 "$backup" || return 1
     dot_manifest_append "$action" "$src" "$dest" "$backup"
 }
 
@@ -84,17 +85,17 @@ link_file() {
         backup_existing_target "$src" "$dest" "backup"
     fi
 
-    dot_ensure_dir "$(dirname "$dest")"
+    dot_ensure_dir "${dest%/*}"
     dot_apply ln -s "$src" "$dest"
     dot_manifest_append "link" "$src" "$dest"
 
     if dot_dry_run; then
-        dot_progress_status "LINK" "$DOT_PROGRESS_BLUE" "$(basename "$src") -> $dest"
+        dot_progress_status "LINK" "$DOT_PROGRESS_BLUE" "${src##*/} -> $dest"
         return 0
     fi
 
     if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$src" ]; then
-        dot_progress_status "LINK" "$DOT_PROGRESS_BLUE" "$(basename "$src") -> $dest"
+        dot_progress_status "LINK" "$DOT_PROGRESS_BLUE" "${src##*/} -> $dest"
     else
         dot_progress_fail "Failed to create symlink: $dest"
         return 1
@@ -111,8 +112,8 @@ link_executables() {
 
     for src in "$src_dir"/*; do
         [ -f "$src" ] && [ -x "$src" ] || continue
-        case "$(basename "$src")" in .* | _*) continue ;; esac
-        link_file "$src" "$dest_dir/$(basename "$src")"
+        case "${src##*/}" in .* | _*) continue ;; esac
+        link_file "$src" "$dest_dir/${src##*/}"
     done
 
     for link in "$dest_dir"/*; do

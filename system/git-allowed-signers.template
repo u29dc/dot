@@ -1,3 +1,4 @@
 # dotfiles-managed: generated git-allowed-signers
 # dotfiles-source: system/git-allowed-signers.template
 __GIT_ALLOWED_SIGNER__
+__GIT_EXTRA_ALLOWED_SIGNERS__

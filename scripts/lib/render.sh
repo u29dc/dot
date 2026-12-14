@@ -18,6 +18,12 @@ dot_render_line() {
     line="${line//__GIT_SIGNING_KEY__/${DOT_GIT_SIGNING_KEY:-}}"
     line="${line//__GIT_ALLOWED_SIGNERS_FILE__/$DOT_GIT_ALLOWED_SIGNERS_FILE}"
     line="${line//__GIT_ALLOWED_SIGNER__/$git_allowed_signer}"
+    if [ "$line" = __GIT_EXTRA_ALLOWED_SIGNERS__ ]; then
+        if [ -n "${DOT_GIT_EXTRA_ALLOWED_SIGNERS:-}" ]; then
+            printf '%s\n' "$DOT_GIT_EXTRA_ALLOWED_SIGNERS"
+        fi
+        return 0
+    fi
     line="${line//__OP_VAULT__/${DOT_OP_VAULT:-}}"
     line="${line//__OP_SSH_AUTH_ITEM__/${DOT_OP_SSH_AUTH_ITEM:-}}"
     line="${line//__OP_SSH_SIGN_ITEM__/${DOT_OP_SSH_SIGN_ITEM:-}}"
@@ -96,20 +102,15 @@ write_managed_file() {
     install_generated_file "$tmp" "$dest" "$label" "$template"
 }
 
-dot_shell_quote() {
-    local value="$1"
-    value="${value//\'/\'\\\'\'}"
-    printf "'%s'" "$value"
-}
-
 write_shell_env_var() {
     local shell="$1"
     local name="$2"
-    local value="${!name-}"
+    local value="${3-${!name-}}"
+    value="${value//\'/\'\\\'\'}"
 
     case "$shell" in
-        zsh) printf 'export %s=%s\n' "$name" "$(dot_shell_quote "$value")" ;;
-        fish) printf 'set -gx %s %s\n' "$name" "$(dot_shell_quote "$value")" ;;
+        zsh) printf "export %s='%s'\n" "$name" "$value" ;;
+        fish) printf "set -gx %s '%s'\n" "$name" "$value" ;;
         *)
             dot_progress_fail "Unknown shell env target: $shell"
             return 1

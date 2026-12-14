@@ -23,9 +23,5 @@ keymap_mode = "auto"
 
 # History settings. Patterns are unanchored regexes, so each command name is
 # bounded: "^ls( |$)" skips ls but keeps lsof.
-history_filter = [
-    "^(ls|cd|pwd|exit|clear|cls)( |$)",
-]
+history_filter = ["^(ls|cd|pwd|exit|clear|cls)( |$)"]
 secrets_filter = true
-
-db_path = "~/.local/share/atuin/history.db"

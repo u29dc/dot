@@ -3,7 +3,7 @@
 
 link_skills_from_source() {
     local target="$1"
-    local src_dir="$2"
+    local src_dir="${2%/}"
     local skill
     local name
 
@@ -15,13 +15,13 @@ link_skills_from_source() {
     # Link the complete root so sibling skills and shared resources stay together.
     if dot_is_plugin "$src_dir"; then
         if [ "${DOT_PLUGIN_MODE:-link}" = link ]; then
-            link_file "$src_dir" "$target/$(basename "$src_dir")"
+            link_file "$src_dir" "$target/${src_dir##*/}"
         fi
         return 0
     fi
 
     if [ -f "$src_dir/SKILL.md" ]; then
-        name="$(basename "$src_dir")"
+        name="${src_dir##*/}"
         case "$name" in .*) return 0 ;; esac
         link_file "$src_dir" "$target/$name"
         return 0
@@ -29,14 +29,15 @@ link_skills_from_source() {
 
     for skill in "$src_dir"/*/; do
         [ -d "$skill" ] || continue
-        name="$(basename "$skill")"
+        skill="${skill%/}"
+        name="${skill##*/}"
         case "$name" in .*) continue ;; esac
-        if dot_is_plugin "${skill%/}"; then
-            link_skills_from_source "$target" "${skill%/}"
+        if dot_is_plugin "$skill"; then
+            link_skills_from_source "$target" "$skill"
             continue
         fi
         [ -f "$skill/SKILL.md" ] || continue
-        link_file "${skill%/}" "$target/$name"
+        link_file "$skill" "$target/$name"
     done
 }
 
