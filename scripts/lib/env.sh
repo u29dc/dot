@@ -104,7 +104,6 @@ dot_apply_defaults() {
     fi
 
     dot_default TOOLS_HOME "$HOME/.tools"
-    dot_default SKILLS_BASE "$DOTFILES_DIR/agents/skills"
     dot_default DOT_SKILL_SOURCES ""
     dot_default DOT_PLUGIN_MODE link
     dot_default DOT_PRUNE_EXTRA_SKILLS 0
@@ -302,11 +301,6 @@ validate_setup_env() {
     done <<EOF
 $(dot_each_colon_item "$DOT_BREWFILES")
 EOF
-
-    if [ ! -d "$SKILLS_BASE" ]; then
-        dot_progress_fail "Base skill source not found: $SKILLS_BASE"
-        status=1
-    fi
 
     while IFS= read -r source; do
         [ -n "$source" ] || continue

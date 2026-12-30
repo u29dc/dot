@@ -45,10 +45,6 @@ is_source_configured() {
     local target_path="$1"
     local source
 
-    case "$target_path" in
-        "$SKILLS_BASE" | "$SKILLS_BASE"/*) return 0 ;;
-    esac
-
     while IFS= read -r source; do
         [ -n "$source" ] || continue
         case "$target_path" in
@@ -142,7 +138,6 @@ link_skills() {
 
     dot_ensure_dir "$target"
     remove_inactive_extra_skill_links "$target"
-    link_skills_from_source "$target" "$SKILLS_BASE"
 
     while IFS= read -r source; do
         [ -n "$source" ] || continue

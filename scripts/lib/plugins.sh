@@ -8,7 +8,7 @@ dot_is_plugin() {
 install_plugins() {
     local source
     local action
-    local -a sources=("$SKILLS_BASE")
+    local -a sources=()
     while IFS= read -r source; do
         [ -n "$source" ] && sources+=("$source")
     done <<EOF
@@ -22,6 +22,7 @@ EOF
             return 1
             ;;
     esac
+    [ "${#sources[@]}" -gt 0 ] || return 0
     dot_require_command uv "to reconcile agent plugins" || return 1
     if dot_dry_run; then
         uv run --no-project --python '>=3.11' "$DOTFILES_DIR/scripts/plugins.py" "$action" "${sources[@]}" --dry-run

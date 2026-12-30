@@ -317,7 +317,6 @@ $(config_get "$config" mcp_servers.node_repl.env.NODE_REPL_NODE_MODULE_DIRS | tr
 EOF
     fi
 
-    check_skill_source "base skill source" "$SKILLS_BASE"
     while IFS= read -r source; do
         [ -n "$source" ] || continue
         check_skill_source "extra skill source" "$source"
@@ -397,10 +396,7 @@ check_duplicate_skill_names() {
     local listing source skill duplicates
 
     listing="$(
-        {
-            printf '%s\n' "$SKILLS_BASE"
-            dot_each_colon_item "$DOT_SKILL_SOURCES"
-        } | while IFS= read -r source; do
+        dot_each_colon_item "$DOT_SKILL_SOURCES" | while IFS= read -r source; do
             [ -d "$source" ] || continue
             dot_is_plugin "$source" && continue
             if [ -f "$source/SKILL.md" ]; then

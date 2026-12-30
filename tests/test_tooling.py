@@ -12,9 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ToolingTests(unittest.TestCase):
-    def test_shared_defaults_match_templates_and_installed_schema(self):
-        template = ROOT / 'agents/skills/align/references/templates/bunfig.toml'
-        self.assertEqual(template.read_bytes(), (ROOT / 'bunfig.toml').read_bytes())
+    def test_shared_biome_schema_matches_the_installed_cli(self):
         packages = json.loads((ROOT / 'package.json').read_text())['devDependencies']
         version = packages['@biomejs/biome']
         schema = json.loads((ROOT / 'biome.json').read_text())['$schema']

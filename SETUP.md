@@ -270,7 +270,7 @@ cat ~/.config/git/allowed-signers
 
 ## 12. Rust projects
 
-Start from the optional [workspace lints](agents/skills/align/references/templates/rust/workspace-lints.toml) and [Clippy settings](agents/skills/align/references/templates/rust/clippy.toml). Enable workspace lints in each member. Check with `cargo clippy --workspace --all-targets -- -D warnings`. Keep compiler targets, release profiles, credentials and linkers with their owner. Setup leaves the global Cargo configuration alone.
+Start from the optional [workspace lints](templates/rust/workspace-lints.toml) and [Clippy settings](templates/rust/clippy.toml). Enable workspace lints in each member. Check with `cargo clippy --workspace --all-targets -- -D warnings`. Keep compiler targets, release profiles, credentials and linkers with their owner. Setup leaves the global Cargo configuration alone.
 
 ## 13. Routine package updates
 

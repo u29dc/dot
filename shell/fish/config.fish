@@ -15,7 +15,6 @@ if test -f "$DOT_FISH_ENV_FILE"
 end
 
 set -q TOOLS_HOME; or set -gx TOOLS_HOME "$HOME/.tools"
-set -q SKILLS_BASE; or set -gx SKILLS_BASE "$DOTFILES_DIR/agents/skills"
 set -q CARGO_HOME; or set -gx CARGO_HOME "$HOME/.cargo"
 
 set -q CHO_HOME; or set -gx CHO_HOME "$TOOLS_HOME/cho"

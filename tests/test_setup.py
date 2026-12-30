@@ -135,8 +135,7 @@ render_template_to_file "$DOTFILES_DIR/system/gitconfig.template" /dev/stdout
             backups = home / 'backups'
             env = dict(os.environ, HOME=directory, DOT_BACKUP_DIR=str(backups),
                        CLAUDE_CONFIG_DIR=str(home / '.claude'), CODEX_HOME=str(home / '.codex'),
-                       SKILLS_BASE=str(home / 'empty'), DOT_SKILL_ROOTS_STATE=str(home / 'skill-roots'))
-            (home / 'empty').mkdir()
+                       DOT_SKILL_ROOTS_STATE=str(home / 'skill-roots'))
             command = ['/bin/bash', str(ROOT / 'scripts/plugins.sh'), '--env-file', str(setup)]
 
             def run(*options):

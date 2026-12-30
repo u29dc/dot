@@ -19,7 +19,6 @@ shell_env_content() {
         DOT_ENABLE_GIT_CONFIG
         DOT_ONEPASSWORD_CHANNEL
         TOOLS_HOME
-        SKILLS_BASE
         DOT_SKILL_SOURCES
         DOT_PRUNE_EXTRA_SKILLS
         DOT_DIA_APP
