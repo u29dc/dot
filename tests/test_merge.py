@@ -101,6 +101,11 @@ class MergeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             merge.compose({'permissions': {'deny': 'Read(./private/**)'}}, claude, 'json')
 
+    def test_independent_status_line_is_not_replaced(self):
+        managed = json.loads((ROOT / 'agents/claude.json').read_text())
+        local = {'statusLine': {'type': 'command', 'command': 'custom-local-command'}}
+        self.assertEqual(merge.compose(local, managed, 'json')['statusLine'], local['statusLine'])
+
     def test_only_retire_the_previous_managed_tool_path(self):
         tools = '/custom tools'
         codex = tomllib.loads(merge.render((ROOT / 'agents/codex.toml').read_text(), {'TOOLS_HOME': tools}))

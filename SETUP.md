@@ -226,6 +226,8 @@ For a fresh dot checkout, review `.githooks/` and run `bun run hooks` once. This
 
 For repository development, run `bun install --frozen-lockfile` after pulling dependency changes, followed by `bun run util:check`. Use Bun 1.5 or later. The checks use native Bun formatting and linting, then load the shared Biome config with the pinned Biome CLI. Other projects extend that file across Biome 2.4 and 2.6. Keep recommended defaults implicit and version-specific nursery rules local to each project.
 
+Claude uses the local, locked ccstatusline executable. Run `bun update --latest` in this checkout to refresh it with the other tools. Review and commit the lockfile, then use `bun install --frozen-lockfile` on the other Mac. Rendering a prompt does not install software. Custom status commands stay local.
+
 The optional Oxc presets live at `.oxlintrc.json` and `.oxfmtrc.json`. Use `bun run util:oxlint` or `bun run util:oxfmt` to check them explicitly. For a project using Oxc, copy the presets and install its own tooling. Keep machine paths out of project files.
 
 The linked `~/.bunfig.toml` provides package manager defaults. Inside a project, use its own `bun fmt` and `bun lint`. In a directory without a Bun config, use `bfmt` or `blint` from Zsh or Fish to select the personal rules explicitly. Both skip project scripts. The Markdown editor command uses Bun and the local table compactor without downloading tools.

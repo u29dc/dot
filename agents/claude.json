@@ -17,7 +17,7 @@
 	"model": "opus",
 	"statusLine": {
 		"type": "command",
-		"command": "bunx -y ccstatusline@2.2.29"
+		"command": "__CCSTATUSLINE_COMMAND__"
 	},
 	"enabledPlugins": {
 		"rust-analyzer-lsp@claude-plugins-official": true,

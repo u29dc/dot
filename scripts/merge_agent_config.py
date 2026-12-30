@@ -6,6 +6,7 @@ import argparse
 import copy
 import datetime
 import json
+import shlex
 from pathlib import Path
 import tomllib
 
@@ -111,6 +112,12 @@ def compose(live, managed, kind, *, tools_home='__TOOLS_HOME__'):
     for key in SEED[kind] & live.keys():
         result[key] = live[key]
     if kind == 'json':
+        # Leave an independent status line alone. Upgrade only our ccstatusline command.
+        current_status = live.get('statusLine')
+        if isinstance(current_status, dict) and 'command' in current_status:
+            command = current_status['command']
+            if not isinstance(command, str) or 'ccstatusline' not in command:
+                result['statusLine'] = copy.deepcopy(current_status)
         for group, key in (('permissions', 'deny'), ('autoMode', 'soft_deny')):
             if group not in managed or group not in live:
                 continue
@@ -207,6 +214,9 @@ def main():
         return value
 
     variables = dict(item.split('=', 1) for item in args.var)
+    if args.kind == 'json':
+        status = args.managed.resolve().parents[1] / 'node_modules/.bin/ccstatusline'
+        variables['CCSTATUSLINE_COMMAND'] = shlex.quote(str(status))
     managed = parse(render(args.managed.read_text(), variables), args.managed)
     live = parse(args.live.read_text(), args.live) if args.live.exists() else {}
     result = compose(live, managed, args.kind, tools_home=variables.get('TOOLS_HOME', '__TOOLS_HOME__'))
