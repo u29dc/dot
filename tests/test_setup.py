@@ -48,8 +48,11 @@ printf '%s\\n' "$DOT_BREWFILES"
 
         casks = packages('primary', 'cask')
         formulae = packages('primary', 'formula')
-        self.assertTrue({'t3-code@nightly', 'betterdisplay', 'tailscale-app', 'cursor-cli', 'grok-build-app', 'rex-app', 'vercel'} <= casks)
-        self.assertEqual(len(casks & {'t3-code', 't3-code@nightly'}), 1)
+        self.assertTrue({'betterdisplay', 'tailscale-app', 'cursor-cli', 'grok-build-app', 'rex-app', 'vercel'} <= casks)
+        if not Path('/Applications/T3 Code (Nightly).app').is_dir():
+            self.assertIn('t3-code@nightly', casks)
+        self.assertEqual(packages('personal', 'mas'), {'Dropover', 'Folder Preview', 'Keystroke Pro'})
+        self.assertFalse(packages('primary', 'mas'))
         self.assertEqual(len(casks & {'ghostty', 'ghostty@tip'}), 1)
         self.assertTrue({'pipx', 'bitwarden-cli'} <= formulae)
         self.assertNotIn('vercel', formulae)

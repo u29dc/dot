@@ -31,7 +31,7 @@ DOT_BREWFILES="homebrew/Brewfile.primary:homebrew/Brewfile.isembard"
 
 Put shared packages in [Brewfile.primary](homebrew/Brewfile.primary), personal additions in [Brewfile.personal](homebrew/Brewfile.personal) and work additions in [Brewfile.isembard](homebrew/Brewfile.isembard). Keep company-managed software outside these files. Append the ignored `homebrew/Brewfile.local` only for machine-specific extras.
 
-Use `./scripts/setup.sh --brew-only` to apply the selected packages and refresh the shell profile without changing other dotfiles. Sign into the App Store for existing purchases. Setup uses T3 Code Nightly and keeps the installed Ghostty channel. Removing an entry stops future installs. Uninstall an unwanted app separately after checking its data and shared helpers.
+Use `./scripts/setup.sh --brew-only` to apply the selected packages and refresh the shell profile without changing other dotfiles. Only the personal profile uses the App Store. Sign in with the account that owns the apps. Setup uses T3 Code Nightly and keeps the installed Ghostty channel. Removing an entry stops future installs. Uninstall an unwanted app separately after checking its data and shared helpers.
 
 Set `DOT_ONEPASSWORD_CHANNEL` (`stable`, `beta`, or `nightly`) in `setup.env` to match that Mac's existing 1Password channel. Installing stable over newer prerelease data can prevent 1Password from opening. Setup stops on a Homebrew channel conflict.
 

@@ -110,7 +110,8 @@ brew "whisperkit-cli"
 
 cask "vercel"
 cask "cursor-cli"
-cask "t3-code@nightly"
+# Respect a manually installed Nightly with a separate updater.
+cask "t3-code@nightly" if (HOMEBREW_CASKROOM/"t3-code@nightly").directory? || !File.directory?("/Applications/T3 Code (Nightly).app")
 cask "codex"
 cask "chatgpt"
 cask "claude"
@@ -121,7 +122,6 @@ cask "granola"
 # 70 Work and productivity
 brew "gnupg"
 brew "bitwarden-cli"
-brew "mas"
 
 cask "1password-cli"
 # Keep the package channel aligned with this machine's existing app data.
@@ -154,8 +154,3 @@ cask "blip"
 cask "whatsapp"
 cask "google-drive"
 cask "adguard"
-
-# App Store purchases stay with the signed-in Apple Account.
-mas "Dropover", id: 1355679052
-mas "Folder Preview", id: 6698876601
-mas "Keystroke Pro", id: 1572206224

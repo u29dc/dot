@@ -6,3 +6,9 @@ cask "dropbox"
 cask "linear"
 cask "nordvpn"
 cask "transmission"
+
+# App Store purchases stay with the signed-in Apple Account.
+brew "mas"
+mas "Dropover", id: 1355679052
+mas "Folder Preview", id: 6698876601
+mas "Keystroke Pro", id: 1572206224
