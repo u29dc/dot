@@ -24,12 +24,13 @@ dot_setup_error() {
 trap dot_setup_error ERR
 
 NO_BREW=false
+BREW_ONLY=false
 DRY_RUN=false
 DOT_ENV_FILE="${DOT_ENV_FILE:-$DOTFILES_DIR/setup.env}"
 
 usage() {
     cat <<'USAGE'
-Usage: setup.sh [--dry-run] [--no-brew] [--env-file PATH]
+Usage: setup.sh [--dry-run] [--no-brew | --brew-only] [--env-file PATH]
 
 Setup reads machine-local values from setup.env by default. Create it with:
   cp setup.env.example setup.env
@@ -38,6 +39,10 @@ USAGE
 
 while [ "$#" -gt 0 ]; do
     case "$1" in
+        --brew-only)
+            BREW_ONLY=true
+            shift
+            ;;
         --no-brew)
             NO_BREW=true
             shift
@@ -167,6 +172,10 @@ done <<EOF
 $(dot_each_colon_item "$DOT_BREWFILES")
 EOF
 
+if [ "$NO_BREW" = true ] && [ "$BREW_ONLY" = true ]; then
+    dot_progress_fail "Choose either --no-brew or --brew-only"
+    exit 2
+fi
 if [ "$NO_BREW" = true ]; then
     dot_progress_skip "Homebrew packages (--no-brew)"
 elif dot_dry_run; then
@@ -193,6 +202,11 @@ EOF
     for brewfile in ${brewfiles[@]+"${brewfiles[@]}"}; do
         install_brewfile "$brewfile"
     done
+fi
+
+if [ "$BREW_ONLY" = true ]; then
+    write_shell_env_files
+    exit 0
 fi
 
 dot_ensure_dir "$TOOLS_HOME"

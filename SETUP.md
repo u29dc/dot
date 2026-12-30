@@ -25,16 +25,13 @@ macOS
 Choose one line for `setup.env`. Homebrew installs each selected layer in order.
 
 ```sh
-DOT_BREWFILES="homebrew/Brewfile.primary:homebrew/Brewfile.personal"  # personal Mac
-DOT_BREWFILES="homebrew/Brewfile.primary"                             # work Mac
-DOT_BREWFILES="homebrew/Brewfile.primary:homebrew/Brewfile.local"     # work Mac with extras
+DOT_BREWFILES="homebrew/Brewfile.primary:homebrew/Brewfile.personal"
+DOT_BREWFILES="homebrew/Brewfile.primary:homebrew/Brewfile.isembard"
 ```
 
-Add apps for both Macs to [Brewfile.primary](homebrew/Brewfile.primary). This includes T3 Code, Rex, Cursor CLI, Bitwarden and its CLI, pipx, and Vercel CLI. Homebrew calls the former Cursor desktop cask `grok-build-app`. Setup keeps an existing Homebrew installation of T3 Code Nightly or stable Ghostty. Fresh installs use `t3-code` and `ghostty@tip`. See the [Rex guide](terminal/rex/README.md) for optional app preferences.
+Put shared packages in [Brewfile.primary](homebrew/Brewfile.primary), personal additions in [Brewfile.personal](homebrew/Brewfile.personal) and work additions in [Brewfile.isembard](homebrew/Brewfile.isembard). Keep company-managed software outside these files. Append the ignored `homebrew/Brewfile.local` only for machine-specific extras.
 
-Keep personal apps in [Brewfile.personal](homebrew/Brewfile.personal). Reserve the ignored `homebrew/Brewfile.local` for additional packages on a single Mac. An older profile selecting only `homebrew/Brewfile.local` now gets the shared layer first and the local file if present. Once every app from the old list is shared, select just `homebrew/Brewfile.primary` on that work Mac.
-
-Homebrew [disables Arc on December 22, 2026](https://formulae.brew.sh/cask/arc). From that date, the personal layer keeps existing Homebrew installations and skips Arc on fresh Macs.
+Use `./scripts/setup.sh --brew-only` to apply the selected packages and refresh the shell profile without changing other dotfiles. Sign into the App Store for existing purchases. Setup uses T3 Code Nightly and keeps the installed Ghostty channel. Removing an entry stops future installs. Uninstall an unwanted app separately after checking its data and shared helpers.
 
 Set `DOT_ONEPASSWORD_CHANNEL` (`stable`, `beta`, or `nightly`) in `setup.env` to match that Mac's existing 1Password channel. Installing stable over newer prerelease data can prevent 1Password from opening. Setup stops on a Homebrew channel conflict.
 

@@ -141,16 +141,6 @@ function vault
     oo $argv
 end
 
-function obsidian
-    if test (count $argv) -gt 0
-        command open -a Obsidian $argv
-    else if test -n "$DOT_VAULT_HOME"
-        command open -a Obsidian "$DOT_VAULT_HOME"
-    else
-        command open -a Obsidian
-    end
-end
-
 function bup --wraps bun
     command bun update --latest $argv
 end

@@ -39,7 +39,6 @@ fish_add_path --path --move \
     /opt/homebrew/sbin \
     "$HOME/.local/bin" \
     "$CARGO_HOME/bin"
-fish_add_path --path --append "/Applications/Obsidian.app/Contents/MacOS"
 
 if test -f "$HOME/.config/fish/functions.fish"
     source "$HOME/.config/fish/functions.fish"

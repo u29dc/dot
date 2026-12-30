@@ -134,7 +134,7 @@ check_repository() {
     local section condition src dest label
 
     heading "Repository"
-    for src in setup.env.example homebrew/Brewfile.primary agents/claude.json agents/codex.toml agents/cursor.json shell/zsh/zshrc.local.example shell/fish/local.fish.example; do
+    for src in setup.env.example homebrew/Brewfile.primary homebrew/Brewfile.personal homebrew/Brewfile.isembard agents/claude.json agents/codex.toml agents/cursor.json shell/zsh/zshrc.local.example shell/fish/local.fish.example; do
         [ -f "$DOTFILES_DIR/$src" ] || fail "required file missing: $src"
     done
     while IFS='|' read -r section condition src dest; do

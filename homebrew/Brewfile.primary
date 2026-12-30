@@ -1,6 +1,4 @@
-# Shared workstation baseline for every machine. Personal-only apps live in
-# Brewfile.personal; machine-only additions belong in ignored Brewfile.local.
-# Layers are additive and listed in DOT_BREWFILES.
+# Shared packages. Append Brewfile.personal or Brewfile.isembard in setup.env.
 
 # 00 Terminal and shell
 brew "fish"
@@ -33,6 +31,9 @@ brew "neovim"
 cask "grok-build-app" # formerly Cursor
 cask "google-chrome"
 cask "zed@preview"
+cask "zed-delta"
+cask "antigravity"
+cask "firefox@developer-edition"
 cask "thebrowsercompany-dia"
 
 # 30 Languages and build tools
@@ -109,31 +110,26 @@ brew "whisperkit-cli"
 
 cask "vercel"
 cask "cursor-cli"
-cask ((HOMEBREW_CASKROOM/"t3-code@nightly").directory? ? "t3-code@nightly" : "t3-code")
+cask "t3-code@nightly"
 cask "codex"
 cask "chatgpt"
 cask "claude"
 cask "claude-code"
 cask "codexbar"
 cask "granola"
-cask "opencode-desktop"
 
 # 70 Work and productivity
 brew "gnupg"
 brew "bitwarden-cli"
+brew "mas"
 
-cask "bitwarden"
 cask "1password-cli"
 # Keep the package channel aligned with this machine's existing app data.
 onepassword_casks = { "stable" => "1password", "beta" => "1password@beta", "nightly" => "1password@nightly" }
 cask onepassword_casks.fetch(ENV.fetch("HOMEBREW_BUNDLE_ONEPASSWORD_CHANNEL", "stable"))
-cask "slack"
 cask "zoom"
 cask "notion"
 cask "notion-calendar"
-cask "linear"
-cask "obsidian"
-cask "ticktick"
 cask "figma"
 cask "adobe-creative-cloud"
 cask "cleanshot"
@@ -147,23 +143,19 @@ brew "blueutil"
 cask "karabiner-elements"
 cask "moves"
 cask "logi-options+"
-cask "monitorcontrol"
-cask "display-pilot"
+cask "betterdisplay"
 cask "vivid-app"
-cask "cleanmymac"
 
 # 90 Sync, backup, network, and personal
 brew "vnstat"
 
-cask "jordanbaird-ice"
-cask "rana-gmbh/netfluss/netfluss", trusted: true
+cask "tailscale-app"
 cask "blip"
-cask "spotify"
 cask "whatsapp"
 cask "google-drive"
 cask "adguard"
 
-# Unmanaged applications
-# App Store: Dato, Dropover, Folder Preview, Keystroke Pro, NextDNS, NotchPrompter, Spaced
-# Vendor or manual install: DaVinci Resolve, Paper, Umbra, Writer
-# Prerelease channel: Raycast Beta
+# App Store purchases stay with the signed-in Apple Account.
+mas "Dropover", id: 1355679052
+mas "Folder Preview", id: 6698876601
+mas "Keystroke Pro", id: 1572206224

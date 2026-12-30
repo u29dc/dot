@@ -1,0 +1,5 @@
+# Company-managed software is provisioned outside Homebrew.
+cask "bambu-studio"
+cask "bitwarden"
+cask "grok-bot"
+cask "slack"

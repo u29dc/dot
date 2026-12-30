@@ -26,8 +26,6 @@ elif [ -f "$DOT_ENV_FILE" ]; then
     set +a
 fi
 
-# Obsidian CLI
-export PATH="$PATH:/Applications/Obsidian.app/Contents/MacOS"
 
 # Fallbacks for a shell started before setup rendered env.zsh; rendered values win.
 export TOOLS_HOME="${TOOLS_HOME:-$HOME/.tools}"
@@ -149,16 +147,6 @@ dropbox() { _dot_cd_required DOT_DROPBOX_HOME "$DOT_DROPBOX_HOME"; }
 dd() { dropbox "$@"; }
 oo() { _dot_cd_required DOT_VAULT_HOME "$DOT_VAULT_HOME"; }
 vault() { oo "$@"; }
-
-obsidian() {
-    if (( $# > 0 )); then
-        command open -a Obsidian "$@"
-    elif [[ -n "$DOT_VAULT_HOME" ]]; then
-        command open -a Obsidian "$DOT_VAULT_HOME"
-    else
-        command open -a Obsidian
-    fi
-}
 
 # Repo maintenance helpers
 bup() {

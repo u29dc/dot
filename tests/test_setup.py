@@ -48,12 +48,18 @@ printf '%s\\n' "$DOT_BREWFILES"
 
         casks = packages('primary', 'cask')
         formulae = packages('primary', 'formula')
-        self.assertTrue({'bitwarden', 'cursor-cli', 'grok-build-app', 'rex-app', 'vercel'} <= casks)
+        self.assertTrue({'t3-code@nightly', 'betterdisplay', 'tailscale-app', 'cursor-cli', 'grok-build-app', 'rex-app', 'vercel'} <= casks)
         self.assertEqual(len(casks & {'t3-code', 't3-code@nightly'}), 1)
         self.assertEqual(len(casks & {'ghostty', 'ghostty@tip'}), 1)
         self.assertTrue({'pipx', 'bitwarden-cli'} <= formulae)
         self.assertNotIn('vercel', formulae)
-        self.assertFalse(casks & packages('personal', 'cask'))
+        work = packages('isembard', 'cask')
+        personal = packages('personal', 'cask')
+        self.assertTrue({'bitwarden', 'slack'} <= work)
+        self.assertIn('linear', personal)
+        self.assertFalse(casks & (work | personal))
+        self.assertFalse(work & personal)
+        self.assertFalse((work | personal | casks) & {'t3-code', 'arc', 'obsidian', 'cleanmymac', 'privileges'})
         self.assertFalse(formulae & packages('personal', 'formula'))
 
     def test_brew_migrations_preserve_channels_and_restore_vercel_on_failure(self):
