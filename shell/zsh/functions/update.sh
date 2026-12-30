@@ -257,6 +257,10 @@ upd() {
             upd_step "Cleaning old versions and cache" brew cleanup -s --prune=all || return $?
         fi
         upd_codex_postflight || failed=1
+        # Report updates without changing either Mac's shared manifest or lockfile.
+        if ! (cd "$DOTFILES_DIR" && bun --no-env-file outdated --no-progress); then
+            dot_progress_warn "Could not check dot tooling updates. Run bun outdated in dot."
+        fi
     fi
     if [ "$failed" -ne 0 ]; then
         dot_progress_fail "Homebrew update finished with errors."

@@ -103,6 +103,38 @@ prepare_brewfile_migrations layer
                 self.assertEqual(result.returncode == 0, channel == '1password@beta' and not fail, result.stdout + result.stderr)
                 self.assertEqual(commands.read_text().splitlines(), expected)
 
+    def test_profile_fragments_are_literal_private_and_scoped(self):
+        script = '''
+set -eu
+DOTFILES_DIR="$1"
+source "$1/scripts/lib/env.sh"
+source "$1/scripts/lib/render.sh"
+dot_apply_defaults
+render_template_to_file "$1/system/$2.template" /dev/stdout
+'''
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory) / '.config/dot'
+            folder.mkdir(parents=True)
+            def render(name, check=True):
+                return subprocess.run(['/bin/bash', '-c', script, 'test', str(ROOT), name],
+                                      env=dict(HOME=directory, PATH=os.environ['PATH']),
+                                      text=True, capture_output=True, check=check)
+            for template, filename in [('gitconfig', 'gitconfig.local'), ('1password.agent.toml', '1password-agent.local.toml')]:
+                original = render(template).stdout
+                self.assertNotIn('local-only', original)
+                extra = folder / filename
+                extra.write_text('# local-only __HOME__ $(false)\n')
+                extra.chmod(0o600)
+                self.assertEqual(render(template).stdout, original + extra.read_text())
+                extra.chmod(0o644)
+                self.assertNotEqual(render(template, False).returncode, 0)
+                extra.unlink()
+                extra.symlink_to(folder / 'missing')
+                self.assertNotEqual(render(template, False).returncode, 0)
+                extra.unlink()
+                extra.write_text('# local-only\n')
+                extra.chmod(0o600)
+
     def test_signing_rotation_retains_previous_trust_without_using_it_for_new_commits(self):
         script = '''
 set -eu
@@ -114,7 +146,7 @@ render_template_to_file "$DOTFILES_DIR/system/git-allowed-signers.template" /dev
 render_template_to_file "$DOTFILES_DIR/system/gitconfig.template" /dev/stdout
 '''
         old = 'test-signer ssh-ed25519 OLD_PUBLIC_KEY'
-        env = dict(os.environ, DOT_GIT_USER_EMAIL='test-signer', DOT_GIT_SIGNING_KEY='ssh-ed25519 NEW_PUBLIC_KEY', DOT_GIT_EXTRA_ALLOWED_SIGNERS=old)
+        env = dict(HOME='/var/empty', PATH=os.environ['PATH'], DOT_GIT_USER_EMAIL='test-signer', DOT_GIT_SIGNING_KEY='ssh-ed25519 NEW_PUBLIC_KEY', DOT_GIT_EXTRA_ALLOWED_SIGNERS=old)
         env.pop('DOT_GIT_ALLOWED_SIGNER_PRINCIPALS', None)
         result = subprocess.run(['/bin/bash', '-c', script, 'dot-test', str(ROOT)], env=env, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)

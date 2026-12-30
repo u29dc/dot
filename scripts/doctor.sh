@@ -234,7 +234,11 @@ EOF
     while IFS='|' read -r section condition src dest label; do
         dot_target_enabled "$condition" || continue
         tmp="$(mktemp "${TMPDIR:-/tmp}/dot-doctor.XXXXXX")"
-        render_template_to_file "$DOTFILES_DIR/$src" "$tmp"
+        if ! render_template_to_file "$DOTFILES_DIR/$src" "$tmp"; then
+            rm -f "$tmp"
+            fail "Cannot render $label"
+            continue
+        fi
         check_generated "$tmp" "$dest" "$label"
     done <<EOF
 $(dot_render_targets)

@@ -31,6 +31,10 @@ brew() {
         tap) echo homebrew/core ;;
     esac
 }
+bun() {
+    [ "$*" = "--no-env-file outdated --no-progress" ] || return 1
+    echo "checked dot tools"
+}
 sudo() { echo sudo >>"$HOME/log"; }
 upd_codex_postflight() { echo postflight >>"$HOME/log"; }
 upd "$@"
@@ -49,7 +53,10 @@ class UpdateTests(unittest.TestCase):
             return log.read_text().splitlines(), run.stdout
 
     def test_noop_does_not_repeat_inventory(self):
-        calls, _ = self.run_update()
+        calls, output = self.run_update()
+        self.assertIn('checked dot tools', output)
+        for mode in ('--quick', '--check'):
+            self.assertNotIn('checked dot tools', self.run_update(mode)[1])
         self.assertEqual(calls, ['update', 'outdated --greedy-latest --json=v2', 'autoremove', 'cleanup -s --prune=all', 'postflight'])
 
     def test_check_never_upgrades_or_asks_for_sudo(self):

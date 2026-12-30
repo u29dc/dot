@@ -41,11 +41,28 @@ dot_render_line() {
 render_template_to_file() {
     local template="$1"
     local dest="$2"
-    local line
-
-    while IFS= read -r line || [ -n "$line" ]; do
-        dot_render_line "$line"
-    done <"$template" >"$dest"
+    local line extra="" dir="$HOME/.config/dot"
+    case "$template" in
+        "$DOTFILES_DIR/system/gitconfig.template") extra="$dir/gitconfig.local" ;;
+        "$DOTFILES_DIR/system/1password.agent.toml.template") extra="$dir/1password-agent.local.toml" ;;
+    esac
+    if [[ -n $extra && (-e $extra || -L $extra) ]]; then
+        if [[ -L $dir || ! -O $dir || ! -f $extra || -L $extra || ! -O $extra ||
+            $(/usr/bin/stat -f '%Lp' "$extra") != 600 ]]; then
+            echo "Expected a private, owner-only dot profile file (mode 600)." >&2
+            return 1
+        fi
+    else
+        extra=""
+    fi
+    {
+        while IFS= read -r line || [ -n "$line" ]; do
+            dot_render_line "$line" || return 1
+        done <"$template" || return 1
+        if [ -n "$extra" ]; then
+            /bin/cat "$extra" || return 1
+        fi
+    } >"$dest"
 }
 
 # Install a generated file. Unchanged content is left alone; unmanaged files are
@@ -98,7 +115,10 @@ write_managed_file() {
     fi
 
     tmp="$(mktemp "${TMPDIR:-/tmp}/dot-render.XXXXXX")"
-    render_template_to_file "$template" "$tmp"
+    if ! render_template_to_file "$template" "$tmp"; then
+        rm -f "$tmp"
+        return 1
+    fi
     install_generated_file "$tmp" "$dest" "$label" "$template"
 }
 
