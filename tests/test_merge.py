@@ -78,6 +78,29 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(result['sandbox'], {'network': {'allowedDomains': []}})
         self.assertEqual(merge.compose(result, claude, 'json'), result)
 
+    def test_sync_preserves_local_access_and_extends_claude_rules_once(self):
+        settings = tomllib.loads((ROOT / 'agents/codex.toml').read_text())
+        for mode in ('read-only', 'danger-full-access'):
+            local = {'sandbox_mode': mode, 'approval_policy': 'untrusted', 'approvals_reviewer': 'user'}
+            synced = merge.compose(local, settings, 'toml')
+            self.assertEqual({key: synced[key] for key in local}, local)
+        claude = json.loads((ROOT / 'agents/claude.json').read_text())
+        local = {
+            'permissions': {'defaultMode': 'plan', 'deny': ['Read(./private/**)'], 'ask': ['Bash(git push *)']},
+            'autoMode': {'soft_deny': ['$defaults', 'Keep local'], 'hard_deny': ['Private rule']},
+            'hooks': {'SessionStart': [{'hooks': []}]},
+        }
+        result = merge.compose(local, claude, 'json')
+        self.assertEqual(result['permissions']['defaultMode'], 'plan')
+        self.assertEqual(result['permissions']['ask'], local['permissions']['ask'])
+        self.assertEqual(result['permissions']['deny'], claude['permissions']['deny'] + local['permissions']['deny'])
+        self.assertEqual(result['autoMode']['soft_deny'], claude['autoMode']['soft_deny'] + ['Keep local'])
+        self.assertEqual(result['autoMode']['hard_deny'], ['Private rule'])
+        self.assertEqual(result['hooks'], local['hooks'])
+        self.assertEqual(merge.compose(result, claude, 'json'), result)
+        with self.assertRaises(ValueError):
+            merge.compose({'permissions': {'deny': 'Read(./private/**)'}}, claude, 'json')
+
     def test_only_retire_the_previous_managed_tool_path(self):
         tools = '/custom tools'
         codex = tomllib.loads(merge.render((ROOT / 'agents/codex.toml').read_text(), {'TOOLS_HOME': tools}))
@@ -110,7 +133,7 @@ class MergeTests(unittest.TestCase):
         }
         result = merge.compose(live, managed, 'toml')
         self.assertEqual(result['model'], 'in-app-choice')  # seed-only
-        self.assertEqual(result['approval_policy'], 'never')  # template wins
+        self.assertEqual(result['approval_policy'], 'on-request')  # retain local policy
         self.assertNotIn('personality', result)  # retired
         self.assertEqual(result['projects'], live['projects'])  # app-owned
         self.assertEqual(result['plugins'], {'kept@market': {'enabled': False}, 'new@market': {'enabled': True}})

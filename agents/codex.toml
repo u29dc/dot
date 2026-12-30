@@ -3,12 +3,8 @@
 # dotfiles-managed: codex-template
 # dotfiles-source: agents/codex.toml
 #
-# Merged into ~/.codex/config.toml by scripts/codex.sh. Values here win, except:
-# model, model_reasoning_effort and service_tier only seed new machines (they
-# are changed in-app). Desktop preferences, plugins, marketplaces, projects and
-# existing mcp_servers entries stay app-owned. The app writes its own node_repl and
-# computer-use MCP servers, so app-internal paths do not belong here. Keys the
-# template stops managing are listed in RETIRED in scripts/merge_agent_config.py.
+# Merge through scripts/codex.sh. The host keeps its model and permission choices,
+# project trust, plugins and existing MCP servers. Retire old defaults in the merger.
 
 # Start new installs on Sol. Let each selected model set its window and compaction threshold.
 model = "gpt-6.2-sol"
@@ -18,15 +14,18 @@ model_reasoning_effort = "medium"
 model_reasoning_summary = "concise"
 plan_mode_reasoning_effort = "high"
 
-approval_policy = "never"
+# Seed only. Routine workspace edits run unattended on new installations.
+approval_policy = "on-request"
 approvals_reviewer = "auto_review"
-sandbox_mode = "danger-full-access"
+sandbox_mode = "workspace-write"
 web_search = "live"
 
 background_terminal_max_timeout = 1800000
 file_opener = "cursor"
-project_doc_fallback_filenames = ["CLAUDE.md", "README.md", "CONTEXT.md"]
-project_doc_max_bytes = 64000
+# Only instruction files may supply standing guidance.
+project_doc_fallback_filenames = ["CLAUDE.md"]
+# Allow a detailed project guide alongside its repository and branch guidance.
+project_doc_max_bytes = 69632
 show_raw_agent_reasoning = true
 suppress_unstable_features_warning = true
 

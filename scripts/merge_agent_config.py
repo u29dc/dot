@@ -15,8 +15,12 @@ RUNTIME = {'toml': {'plugins', 'marketplaces', 'projects', 'desktop'}, 'json': {
 # Server definitions are atomic; merging fields across two definitions could
 # combine a stdio command with an HTTP url.
 ATOMIC = {'toml': {'mcp_servers'}, 'json': {'mcpServers'}}
-# Model choices are changed in-app; the template seeds them for new machines.
-SEED = {'toml': {'model', 'model_reasoning_effort', 'service_tier'}, 'json': {'model'}}
+# Never replace local access choices on sync. Leave the two Claude rule lists
+# additive so installing a baseline cannot discard a user's restrictions.
+SEED = {
+    'toml': {'model', 'model_reasoning_effort', 'service_tier', 'approval_policy', 'approvals_reviewer', 'sandbox_mode'},
+    'json': {'model'},
+}
 # Cursor stores credentials and runtime state alongside preferences. Only these
 # two switches belong to dotfiles, even if a template includes other fields.
 CURSOR_FLAGS = ('attributeCommitsToAgent', 'attributePRsToAgent')
@@ -49,6 +53,9 @@ RETIRED = {
         )},
     },
     'json': {
+        ('outputStyle',): 'Explanatory',
+        ('viewMode',): 'verbose',
+        ('skipDangerousModePermissionPrompt',): True,
         ('env', 'DISABLE_AUTO_COMPACT'): '1',
         ('autoCompactEnabled',): True,
         ('alwaysThinkingEnabled',): True,
@@ -103,6 +110,20 @@ def compose(live, managed, kind, *, tools_home='__TOOLS_HOME__'):
             result[key] = {**template, **live[key]}
     for key in SEED[kind] & live.keys():
         result[key] = live[key]
+    if kind == 'json':
+        for group, key in (('permissions', 'deny'), ('autoMode', 'soft_deny')):
+            if group not in managed or group not in live:
+                continue
+            current = live[group]
+            if not isinstance(current, dict):
+                raise ValueError(f'Invalid Claude {group} settings')
+            if group == 'permissions' and 'defaultMode' in current:
+                result[group]['defaultMode'] = current['defaultMode']
+            if key in current and key in managed[group]:
+                rules = current[key]
+                if not isinstance(rules, list) or not all(isinstance(rule, str) for rule in rules):
+                    raise ValueError(f'Invalid Claude {group}.{key} rules')
+                result[group][key] = list(dict.fromkeys([*managed[group][key], *rules]))
     for path, previous in RETIRED[kind].items():
         if isinstance(previous, str):
             previous = previous.replace('__TOOLS_HOME__', tools_home)

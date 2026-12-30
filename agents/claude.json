@@ -11,24 +11,30 @@
 		"pr": ""
 	},
 	"permissions": {
-		"defaultMode": "auto"
+		"defaultMode": "auto",
+		"deny": ["Read(~/.ssh/id_rsa)", "Read(~/.ssh/id_ed25519)", "Read(~/.gnupg/private-keys-v1.d/**)", "Read(~/.aws/credentials)", "Read(~/.codex/auth.json)"]
 	},
 	"model": "opus",
 	"statusLine": {
 		"type": "command",
-		"command": "bunx -y ccstatusline@latest"
+		"command": "bunx -y ccstatusline@2.2.29"
 	},
 	"enabledPlugins": {
 		"rust-analyzer-lsp@claude-plugins-official": true,
 		"figma@claude-plugins-official": true
 	},
-	"outputStyle": "Explanatory",
-	"viewMode": "verbose",
 	"spinnerTipsEnabled": false,
 	"tui": "fullscreen",
 	"voice": {
 		"enabled": true
 	},
 	"showThinkingSummaries": true,
-	"skipDangerousModePermissionPrompt": true
+	"autoMode": {
+		"soft_deny": [
+			"$defaults",
+			"Publishing a release, merging a pull request or pushing a deployment branch requires a request covering that action. A request to edit or commit locally does not cover it.",
+			"Sending messages, uploading private files to external services or starting paid jobs requires user intent covering the recipient or service and scope. Respect approval already given for this task.",
+			"Applying a workstation setup or plugin sync that writes to a live home directory requires a request covering the affected settings. Preview runs and disposable test destinations are fine."
+		]
+	}
 }
