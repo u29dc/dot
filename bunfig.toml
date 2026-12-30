@@ -8,13 +8,13 @@ bun = true
 [test]
 retry = 0
 randomize = false
-pathIgnorePatterns = [".bin/**", ".tmp/**", ".temp/**", "node_modules/**", ".git/**"]
+pathIgnorePatterns = ["crates/.tmp/**", "crates/target/**", "crates/build/**", ".bin/**", ".tmp/**", ".temp/**", "node_modules/**", ".git/**"]
 
 [fmt]
 flavor = "oxfmt"
 arrowParens = "always"
 endOfLine = "lf"
-ignorePatterns = ["dist", "build", "node_modules", ".svelte-kit", ".vercel", ".git", ".tmp", ".temp", ".archive", "bun.lock"]
+ignorePatterns = ["crates/target", "crates/build", "dist", "build", "node_modules", ".svelte-kit", ".vercel", ".git", ".tmp", ".temp", ".archive", "bun.lock"]
 insertFinalNewline = true
 printWidth = 200
 proseWrap = "never"
@@ -34,7 +34,7 @@ plugins = ["import", "promise", "node", "react"]
 typeAware = true
 maxWarnings = 0
 reportUnusedDisableDirectives = "error"
-ignorePatterns = ["dist", "build", "node_modules", ".svelte-kit", ".vercel", ".git", ".tmp", ".temp", ".archive", "bun.lock"]
+ignorePatterns = ["crates/target", "crates/build", "dist", "build", "node_modules", ".svelte-kit", ".vercel", ".git", ".tmp", ".temp", ".archive", "bun.lock"]
 
 [lint.categories]
 correctness = "error"

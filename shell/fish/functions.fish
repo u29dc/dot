@@ -141,6 +141,14 @@ function vault
     oo $argv
 end
 
+function bfmt --wraps 'bun fmt'
+    command bun --config="$DOTFILES_DIR/bunfig.toml" fmt --no-script $argv
+end
+
+function blint --wraps 'bun lint'
+    command bun --config="$DOTFILES_DIR/bunfig.toml" lint --no-script $argv
+end
+
 function bup --wraps bun
     command bun update --latest $argv
 end

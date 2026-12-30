@@ -6,8 +6,8 @@ macOS workstation setup. Edit the source here. Setup links shared files into `$H
 
 - [scripts/setup.sh](scripts/setup.sh) orchestrates single-purpose libraries under `scripts/lib/`. Keep bootstrap scripts compatible with macOS Bash 3.2. [scripts/lib/targets.sh](scripts/lib/targets.sh) is the shared inventory for setup and doctor. Put new managed destinations there. Executables in `terminal/bin/` link automatically except names starting with `_` or `.`.
 - Keep shell configuration in `shell/`. Zsh and Fish consume generated profiles from the same env values. Keep Fish in its config and functions files. For `cho`, `fin` and `tao`, align both shells, generated profiles, Codex and doctor with `$TOOLS_HOME/<name>/<name>`.
-- Other checkouts extend the root `biome.json` and `tsconfig.json` via managed links or sibling paths. Treat these and `bunfig.toml` as shared dependencies. Oxlint supplies lint rules where Bun lacks native linting.
-- Keep shared and personal Homebrew layers additive. Local additions belong in ignored `homebrew/Brewfile.local`. Respect `DOT_ONEPASSWORD_CHANNEL` to avoid downgrading prerelease data. Karabiner needs the whole configuration directory linked.
+- Other checkouts extend the root `biome.json` and `tsconfig.json` via managed links or sibling paths. Treat these and `bunfig.toml` as shared dependencies. Use native Bun formatting and linting. Keep the shared Biome file compatible with older consumers.
+- Keep the shared, personal and Isembard Homebrew layers additive. Leave company-managed apps to IT. Local additions belong in ignored `homebrew/Brewfile.local`. Respect `DOT_ONEPASSWORD_CHANNEL` to avoid downgrading prerelease data. Karabiner needs the whole configuration directory linked.
 - The [global agent contract](agents/AGENTS.md) is public and portable. Keep repository details here. [Agent settings](agents/) are templates. Change the [merge](scripts/merge_agent_config.py) and its [tests](tests/test_merge.py) together when changing ownership of a setting.
 
 ## Protect local state

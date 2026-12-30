@@ -222,7 +222,9 @@ git pull --ff-only
 
 Use `./scripts/setup.sh --no-brew` for config-only updates, then restart the shell to load regenerated environment files. On a work Mac without Git signing or 1Password SSH keys yet, keep `DOT_ENABLE_GIT_CONFIG=0` and `DOT_ENABLE_ONEPASSWORD=0`.
 
-For repository development, run `bun install --frozen-lockfile` after pulling dependency changes, followed by `bun run util:check`. This uses Bun formatting and the pinned Oxlint package with rules from `bunfig.toml`. The shared Biome config remains available for other projects.
+For repository development, run `bun install --frozen-lockfile` after pulling dependency changes, followed by `bun run util:check`. Use Bun 1.5 or later. The checks use native Bun formatting and linting, then load the shared Biome config with the pinned Biome CLI. Other projects extend that file across Biome 2.4 and 2.6. Keep recommended defaults implicit and version-specific nursery rules local to each project.
+
+The linked `~/.bunfig.toml` provides package manager defaults. Inside a project, use its own `bun fmt` and `bun lint`. In a directory without a Bun config, use `bfmt` or `blint` from Zsh or Fish to select the personal rules explicitly. Both skip project scripts. The Markdown editor command uses Bun and the local table compactor without downloading tools.
 
 The first full setup with an older linked Vercel formula fetches the replacement cask, unlinks the formula and installs the cask. A failed install attempts to relink the old formula. Setup leaves the old formula installed for recovery.
 

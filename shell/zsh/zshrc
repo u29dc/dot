@@ -149,6 +149,10 @@ oo() { _dot_cd_required DOT_VAULT_HOME "$DOT_VAULT_HOME"; }
 vault() { oo "$@"; }
 
 # Repo maintenance helpers
+# Explicitly opt into the personal rules outside a configured project.
+bfmt() { command bun --config="$DOTFILES_DIR/bunfig.toml" fmt --no-script "$@"; }
+blint() { command bun --config="$DOTFILES_DIR/bunfig.toml" lint --no-script "$@"; }
+
 bup() {
     bun update --latest "$@"
 }
