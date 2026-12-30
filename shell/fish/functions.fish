@@ -18,13 +18,12 @@ function b --wraps bun
 end
 
 function context --wraps bunx
-    command bunx contextcalc@latest --bars --depth 3 --min-tokens 1000 --sort name --output tree $argv
+    command bunx contextcalc@1.4.4 --bars --depth 3 --min-tokens 1000 --sort name --output tree $argv
 end
 
 function cls
     clear
     starship_theme
-    exec fish
 end
 
 function cat --wraps bat
@@ -118,7 +117,7 @@ function _dot_cd_required
         return 1
     end
 
-    cd "$path"
+    cd -- "$path"
 end
 
 function gdrive
@@ -151,4 +150,8 @@ end
 
 function bup --wraps bun
     command bun update --latest $argv
+end
+
+function upd
+    "$DOTFILES_DIR/terminal/bin/upd" $argv
 end

@@ -31,6 +31,7 @@ set -q EZA_DEFAULT_IGNORE; or set -gx EZA_DEFAULT_IGNORE "node_modules|.cache|ca
 
 # Runtime PATH. One ordered call preserves Zsh parity while --path avoids
 # mutating Fish universal variables. App bundle binaries go last, as in Zsh.
+set -gx PATH (path filter -d -- (string match '/*' -- $PATH))
 fish_add_path --path --move \
     "$HOME/.bun/bin" \
     "$HOME/bin" \
@@ -39,49 +40,21 @@ fish_add_path --path --move \
     "$HOME/.local/bin" \
     "$CARGO_HOME/bin"
 
-if test -f "$HOME/.config/fish/functions.fish"
-    source "$HOME/.config/fish/functions.fish"
-else if test -f "$DOTFILES_DIR/shell/fish/functions.fish"
-    source "$DOTFILES_DIR/shell/fish/functions.fish"
-end
-
-set -g fish_greeting
-functions -q starship_theme; and starship_theme
-
-function _dot_source_cached_init --argument-names cache_name command_name
-    set -l cmd_args $argv[3..-1]
-    set -l bin_path (command -s "$command_name" 2>/dev/null)
-    test -n "$bin_path"; or return 0
-
-    set -l cache_dir "$HOME/.cache/dot/shell"
-    if set -q XDG_CACHE_HOME
-        set cache_dir "$XDG_CACHE_HOME/dot/shell"
-    end
-
-    set -l cache_file "$cache_dir/$cache_name.fish"
-    test -d "$cache_dir"; or mkdir -p "$cache_dir"; or return 0
-
-    if not test -s "$cache_file"; or test "$bin_path" -nt "$cache_file"
-        set -l temp_file "$cache_file.$fish_pid.tmp"
-
-        if command "$command_name" $cmd_args >"$temp_file" 2>/dev/null
-            command mv -f "$temp_file" "$cache_file"
-        else
-            command rm -f "$temp_file"
-        end
-    end
-
-    test -s "$cache_file"; and source "$cache_file"
-end
+fish_add_path --path --append "$HOME/.codex/packages/standalone/bin"
 
 if status is-interactive
-    _dot_source_cached_init zoxide-init zoxide init fish
-    _dot_source_cached_init atuin-init atuin init fish
-    if test "$TERM" != dumb
-        _dot_source_cached_init starship-init starship init fish
+    if test -f "$HOME/.config/fish/functions.fish"
+        source "$HOME/.config/fish/functions.fish"
+    else if test -f "$DOTFILES_DIR/shell/fish/functions.fish"
+        source "$DOTFILES_DIR/shell/fish/functions.fish"
     end
-    _dot_source_cached_init uv-completion uv generate-shell-completion fish
-    _dot_source_cached_init direnv-hook direnv hook fish
+
+    set -g fish_greeting
+    functions -q starship_theme; and starship_theme
+
+    for init_file in (/bin/bash "$DOTFILES_DIR/scripts/shell-init.sh" fish)
+        source "$init_file"
+    end
 
     if test -f "$HOME/.config/broot/launcher/fish/br"
         source "$HOME/.config/broot/launcher/fish/br"

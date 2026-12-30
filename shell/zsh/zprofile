@@ -8,6 +8,6 @@ fi
 
 # >>> Codex installer >>>
 if ! command -v codex >/dev/null 2>&1 && [ -x "$HOME/.codex/packages/standalone/bin/codex" ]; then
-    export PATH="$HOME/.codex/packages/standalone/bin:$PATH"
+    export PATH="$PATH:$HOME/.codex/packages/standalone/bin"
 fi
 # <<< Codex installer <<<

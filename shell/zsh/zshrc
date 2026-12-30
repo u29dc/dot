@@ -7,8 +7,13 @@
 
 # Add user directories to PATH for custom scripts and tools.
 export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
-path=("$HOME/.bun/bin" "$HOME/bin" "/opt/homebrew/bin" "/opt/homebrew/sbin" "$HOME/.local/bin" "$CARGO_HOME/bin" "${path[@]}")
+typeset -a _dot_path
+for _dot_dir in "$HOME/.bun/bin" "$HOME/bin" /opt/homebrew/bin /opt/homebrew/sbin "$HOME/.local/bin" "$CARGO_HOME/bin" "${path[@]}" "$HOME/.codex/packages/standalone/bin"; do
+    [[ "$_dot_dir" == /* && -d "$_dot_dir" ]] && _dot_path+=("$_dot_dir")
+done
 typeset -U path
+path=("${_dot_path[@]}")
+unset _dot_dir _dot_path
 export PATH
 
 # Dotfiles checkout and machine-local setup facts. Resolve the checkout from
@@ -20,10 +25,6 @@ export DOT_ENV_FILE="${DOT_ENV_FILE:-$DOTFILES_DIR/setup.env}"
 DOT_ZSH_ENV_FILE="${DOT_ZSH_ENV_FILE:-$HOME/.config/dot/env.zsh}"
 if [ -f "$DOT_ZSH_ENV_FILE" ]; then
     source "$DOT_ZSH_ENV_FILE"
-elif [ -f "$DOT_ENV_FILE" ]; then
-    set -a
-    source "$DOT_ENV_FILE"
-    set +a
 fi
 
 
@@ -56,12 +57,8 @@ starship_theme
 
 # Enable completion system
 autoload -Uz compinit
-# Only regenerate compdump once per day for performance
-if [[ ! -f "$HOME/.zcompdump" || "$(date +'%j')" != "$(stat -f '%Sm' -t '%j' "$HOME/.zcompdump" 2>/dev/null)" ]]; then
-    compinit
-else
-    compinit -C
-fi
+# Exclude insecure completion directories even on warm starts.
+compinit -i
 
 # Enhanced completion options
 zstyle ':completion:*' menu select
@@ -92,7 +89,7 @@ setopt PUSHD_IGNORE_DUPS    # No duplicates in dir stack
 
 # Globbing improvements
 setopt EXTENDED_GLOB        # Extended pattern matching
-setopt GLOB_DOTS            # Include dotfiles in globs
+unsetopt GLOB_DOTS          # Require an explicit dot for hidden files
 
 # ------------------------------------------------------------------------------
 # ALIASES
@@ -100,7 +97,7 @@ setopt GLOB_DOTS            # Include dotfiles in globs
 # ------------------------------------------------------------------------------
 
 # System & Shell Aliases
-alias cls='clear && echo "" > ~/.zsh_history && fc -p /dev/null && starship_theme && exec zsh'
+alias cls='clear && starship_theme'
 
 # File and directory tools
 alias cat='bat --paging=never'
@@ -113,7 +110,7 @@ alias treed='eza -T --only-dirs'
 
 # Runtime and utility shortcuts
 alias b='bun run'
-alias context='bunx contextcalc@latest --bars --depth 3 --min-tokens 1000 --sort name --output tree'
+alias context='bunx contextcalc@1.4.4 --bars --depth 3 --min-tokens 1000 --sort name --output tree'
 alias htop='btm'
 alias top='btm'
 alias scc='scc --no-cocomo'
@@ -131,14 +128,14 @@ alias virtualenv='uv venv'
 # Navigation and app shortcuts. Paths are optional and come from setup.env.
 _dot_cd_required() {
     local label="$1"
-    local path="$2"
+    local destination="$2"
 
-    if [[ -z "$path" ]]; then
+    if [[ -z "$destination" ]]; then
         printf '%s is not configured in setup.env\n' "$label" >&2
         return 1
     fi
 
-    cd "$path" || return $?
+    cd -- "$destination" || return $?
 }
 
 gdrive() { _dot_cd_required DOT_GDRIVE_HOME "$DOT_GDRIVE_HOME"; }
@@ -199,47 +196,10 @@ fi
 # Initialize command-line tools and enhancements
 # ------------------------------------------------------------------------------
 
-_dot_source_cached_init() {
-    local cache_name="$1"
-    local command_name="$2"
-    local bin_path cache_dir cache_file temp_file
-    shift 2
-
-    bin_path="$(command -v "$command_name" 2>/dev/null)" || return 0
-    [[ -n "$bin_path" ]] || return 0
-
-    cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/dot/shell"
-    cache_file="$cache_dir/$cache_name.zsh"
-    [[ -d "$cache_dir" ]] || mkdir -p "$cache_dir" || return 0
-
-    if [[ ! -s "$cache_file" || "$bin_path" -nt "$cache_file" ]]; then
-        temp_file="$cache_file.$$.$RANDOM.tmp"
-        if "$command_name" "$@" >"$temp_file" 2>/dev/null; then
-            mv -f "$temp_file" "$cache_file"
-        else
-            rm -f "$temp_file"
-        fi
-    fi
-
-    [[ -s "$cache_file" ]] && source "$cache_file"
-}
-
-# Initialize zoxide (smart cd replacement)
-_dot_source_cached_init zoxide-init zoxide init zsh
-
-# Initialize Atuin (magical shell history)
-_dot_source_cached_init atuin-init atuin init zsh
-
-# Initialize Starship prompt in real interactive terminals.
-if [[ "$TERM" != "dumb" ]]; then
-    _dot_source_cached_init starship-init starship init zsh
-fi
-
-# Initialize uv completions
-_dot_source_cached_init uv-completion uv generate-shell-completion zsh
-
-# Initialize direnv (per-directory .envrc environments)
-_dot_source_cached_init direnv-hook direnv hook zsh
+for _dot_init in "${(@f)$(/bin/bash "$DOTFILES_DIR/scripts/shell-init.sh" zsh)}"; do
+    [[ -n "$_dot_init" ]] && source "$_dot_init"
+done
+unset _dot_init
 
 # Bun completions
 [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
