@@ -272,7 +272,7 @@ cat ~/.config/git/allowed-signers
 | `upd --quick` | Refresh Homebrew, upgrade packages and verify changes. Skip the separate housekeeping and Codex steps.              |
 | `upd`         | Run the full update including autoremove, cache cleanup and Codex postflight.                                       |
 
-The updater uses jq from the primary Brewfile. Manual installers stay untouched. If a metadata lookup fails, fix the reported issue before retrying.
+The updater uses jq from the primary Brewfile. Manual installers stay untouched. Invalid or ambiguous inventory stops the run. Administrator authentication waits until cask upgrades are due. An upgrade failure or incomplete verification skips cleanup so you can investigate before retrying.
 
 ### Update diagnostics
 

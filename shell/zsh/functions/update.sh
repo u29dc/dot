@@ -15,12 +15,15 @@ upd_inventory() {
     automatic=()
     json="$(brew outdated --greedy-latest --json=v2)" || return 1
     rows="$(jq -rs '
-        def package: if type == "string" and test("^[A-Za-z0-9_+@.][A-Za-z0-9_+@./-]*$")
-                     then . else error("invalid package name") end;
+        def package:
+            if type == "string" and
+               test("^[A-Za-z0-9_+@][A-Za-z0-9_+@.-]*(/[A-Za-z0-9_+@][A-Za-z0-9_+@.-]*){0,2}\\z")
+            then . else error("invalid package name") end;
         if length != 1 or (.[0].formulae | type) != "array" or (.[0].casks | type) != "array"
         then error("invalid Homebrew inventory") else .[0] end |
-        (.formulae[] | ["formula", (.name | package)]),
-        (.casks[] | ["cask", ((.token // .full_token // .name) | package)]) | @tsv
+        [(.formulae[] | ["formula", (.name | package)]),
+         (.casks[] | ["cask", ((.token // .full_token // .name) | package)])] |
+        if length != (unique | length) then error("duplicate packages") else .[] end | @tsv
     ' <<<"$json")" || return 1
     while read -r kind token; do
         case "$kind" in
@@ -36,8 +39,13 @@ upd_inventory() {
         if length != 1 or (.[0].casks | type) != "array" or
            (.[0].casks | map(.token // .full_token // .name) | sort) != ($ARGS.positional | sort)
         then error("missing cask metadata") else .[0].casks[] end |
-        (if (.artifacts | type) != "array" then error("missing cask artifacts")
-        elif any(.artifacts[] | objects | .installer? // [] | .[] | objects; has("manual"))
+        (if (.artifacts | type) != "array" or (.artifacts | length) == 0 or
+            any(.artifacts[]; type != "object" or length == 0)
+        then error("invalid cask artifacts")
+        elif any(.artifacts[] | select(has("installer")) | .installer;
+                 type != "array" or length == 0 or any(.[]; type != "object" or length == 0))
+        then error("invalid installer metadata")
+        elif any(.artifacts[] | .installer[]?; has("manual"))
         then "manual" else "automatic" end) as $kind |
         [$kind, (.token // .full_token // .name)] | @tsv
     ' "${casks[@]}" <<<"$metadata")" || return 1
@@ -78,7 +86,6 @@ upd_step() {
 
 upd_sudo() {
     local require_sudo="${1:-0}"
-    local mode="${2:-prompt}"
     [ "$require_sudo" -gt 0 ] || return 0
 
     if ! command -v sudo >/dev/null 2>&1; then
@@ -86,13 +93,7 @@ upd_sudo() {
     fi
 
     if sudo -n true >/dev/null 2>&1; then
-        if [ "$mode" = "refresh" ]; then
-            sudo -n -v >/dev/null 2>&1 || true
-        fi
-        return 0
-    fi
-
-    if [ "$mode" = "refresh" ]; then
+        sudo -n -v >/dev/null 2>&1 || true
         return 0
     fi
 
@@ -211,9 +212,14 @@ upd() {
         return 0
     fi
 
+    if [ "$mode" = quick ] && [ "${#formulae[@]}" -eq 0 ] && [ "${#automatic[@]}" -eq 0 ]; then
+        upd_summary "Manual-install casks skipped" ${manual[@]+"${manual[@]}"}
+        return 0
+    fi
+
     local -x HOMEBREW_NO_CLEANUP_FORMULAE="${HOMEBREW_NO_CLEANUP_FORMULAE:-}"
+    local -x HOMEBREW_NO_INSTALL_CLEANUP=1
     upd_guard_cleanup
-    upd_sudo "${#automatic[@]}" prompt || return 1
     if [ "${#formulae[@]}" -gt 0 ]; then
         if [[ "${formulae[*]}" == */* ]]; then
             taps="$(brew tap)" || return 1
@@ -226,15 +232,10 @@ upd() {
             upd_step "Upgrading formulae" brew upgrade --formula || return $?
         fi
     fi
-    if [ "${#automatic[@]}" -gt 0 ]; then
+    if [ "$failed" -eq 0 ] && [ "${#automatic[@]}" -gt 0 ]; then
+        upd_sudo "${#automatic[@]}" || return 1
         changed=1
-        upd_sudo "${#automatic[@]}" refresh || return 1
         upd_step --stream "Upgrading casks" brew upgrade --cask --greedy-latest "${automatic[@]}" || return $?
-    fi
-    if [ "$mode" = full ]; then
-        upd_step "Removing stale dependencies" brew autoremove || return $?
-        upd_step "Cleaning old versions and cache" brew cleanup -s --prune=all || return $?
-        upd_codex_postflight || failed=1
     fi
     # With no upgrade attempted the original snapshot still covers every candidate.
     if [ "$changed" -eq 1 ]; then
@@ -248,6 +249,14 @@ upd() {
         upd_summary "Remaining casks" ${automatic[@]+"${automatic[@]}"}
         dot_progress_warn "Review pinned or held packages."
         failed=1
+    fi
+    # Keep recovery material if an upgrade failed or verification is incomplete.
+    if [ "$mode" = full ] && [ "$failed" -eq 0 ]; then
+        upd_step "Removing stale dependencies" brew autoremove || return $?
+        if [ "$failed" -eq 0 ]; then
+            upd_step "Cleaning old versions and cache" brew cleanup -s --prune=all || return $?
+        fi
+        upd_codex_postflight || failed=1
     fi
     if [ "$failed" -ne 0 ]; then
         dot_progress_fail "Homebrew update finished with errors."

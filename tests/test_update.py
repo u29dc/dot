@@ -1,4 +1,5 @@
 """Exercise both update paths without running Homebrew, sudo or Codex."""
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -24,7 +25,9 @@ brew() {
             [ "$HOMEBREW_NO_AUTO_UPDATE" = 1 ] || return 2
             if [ -e "$HOME/upgraded" ]; then echo "$AFTER"; else echo "$BEFORE"; fi ;;
         info) echo "$INFO" ;;
-        upgrade) touch "$HOME/upgraded"; return "$RESULT" ;;
+        upgrade)
+            [ "$HOMEBREW_NO_INSTALL_CLEANUP" = 1 ] || return 2
+            touch "$HOME/upgraded"; return "$RESULT" ;;
         tap) echo homebrew/core ;;
     esac
 }
@@ -76,6 +79,35 @@ class UpdateTests(unittest.TestCase):
         self.run_update(before=MIXED, result=1, code=1)
         _, output = self.run_update(before=MIXED, after=MIXED, code=1)
         self.assertIn('Remaining casks (1): auto', output)
+
+    def test_failed_or_unverified_upgrade_keeps_recovery_files(self):
+        for after, result in [(EMPTY, 1), (MIXED, 0), ('invalid', 0)]:
+            with self.subTest(after=after, result=result):
+                calls, _ = self.run_update(before=MIXED, after=after, result=result, code=1)
+                self.assertNotIn('autoremove', calls)
+                self.assertFalse(any(c.startswith('cleanup') for c in calls))
+                if result:
+                    self.assertNotIn('sudo', calls)
+                    self.assertFalse(any(c.startswith('upgrade --cask') for c in calls))
+
+    def test_untrusted_inventory_and_bad_installer_data_stop_before_upgrade(self):
+        for token in ('../app', 'bad/../app', 'app\\n', 'app//token', '--force'):
+            invalid = json.dumps({'formulae': [], 'casks': [{'token': token}]})
+            calls, _ = self.run_update(before=invalid, code=1)
+            self.assertEqual(calls, ['update', 'outdated --greedy-latest --json=v2'])
+        duplicate = '{"formulae":[{"name":"a"},{"name":"a"}],"casks":[]}'
+        self.run_update(before=duplicate, code=1)
+        for artifacts in ([], [None], [{}], [{'installer': None}], [{'installer': [None]}]):
+            info = json.loads(INFO)
+            info['casks'][1]['artifacts'] = artifacts
+            calls, _ = self.run_update(before=MIXED, info=json.dumps(info), code=1)
+            self.assertFalse(any(c.startswith(('sudo', 'upgrade', 'cleanup', 'autoremove')) for c in calls))
+
+    def test_verification_precedes_cleanup_and_quick_skips_idle_work(self):
+        calls, _ = self.run_update(before=MIXED)
+        self.assertLess(calls.index('upgrade --formula'), calls.index('sudo'))
+        self.assertLess(max(i for i, c in enumerate(calls) if c.startswith('outdated')), calls.index('autoremove'))
+        self.assertEqual(self.run_update('--quick')[0], ['update', 'outdated --greedy-latest --json=v2'])
 
     def test_brew_manages_bundle_versions_and_latest_downloads(self):
         before = '{"formulae":[],"casks":[{"token":"app@nightly"},{"token":"font"}]}'
