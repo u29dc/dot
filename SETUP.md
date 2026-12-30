@@ -222,7 +222,11 @@ git pull --ff-only
 
 Use `./scripts/setup.sh --no-brew` for config-only updates, then restart the shell to load regenerated environment files. On a work Mac without Git signing or 1Password SSH keys yet, keep `DOT_ENABLE_GIT_CONFIG=0` and `DOT_ENABLE_ONEPASSWORD=0`.
 
+For a fresh dot checkout, review `.githooks/` and run `bun run hooks` once. This sets the local hooks path only. The pre-commit hook validates a temporary copy of the index. Partial commits leave unstaged edits alone. The commit message hook checks the subject. Use `bun run util:format` and `bun run util:format:shell` for deliberate fixes.
+
 For repository development, run `bun install --frozen-lockfile` after pulling dependency changes, followed by `bun run util:check`. Use Bun 1.5 or later. The checks use native Bun formatting and linting, then load the shared Biome config with the pinned Biome CLI. Other projects extend that file across Biome 2.4 and 2.6. Keep recommended defaults implicit and version-specific nursery rules local to each project.
+
+The optional Oxc presets live at `.oxlintrc.json` and `.oxfmtrc.json`. Use `bun run util:oxlint` or `bun run util:oxfmt` to check them explicitly. For a project using Oxc, copy the presets and install its own tooling. Keep machine paths out of project files.
 
 The linked `~/.bunfig.toml` provides package manager defaults. Inside a project, use its own `bun fmt` and `bun lint`. In a directory without a Bun config, use `bfmt` or `blint` from Zsh or Fish to select the personal rules explicitly. Both skip project scripts. The Markdown editor command uses Bun and the local table compactor without downloading tools.
 
@@ -264,7 +268,11 @@ cat ~/.config/git/allowed-signers
 - Do not casually overwrite human browser profiles or reset the normal Dia profile.
 - Always run `--dry-run` before applying setup on a new machine.
 
-## 12. Routine package updates
+## 12. Rust projects
+
+Start from the optional [workspace lints](agents/skills/align/references/templates/rust/workspace-lints.toml) and [Clippy settings](agents/skills/align/references/templates/rust/clippy.toml). Enable workspace lints in each member. Check with `cargo clippy --workspace --all-targets -- -D warnings`. Keep compiler targets, release profiles, credentials and linkers with their owner. Setup leaves the global Cargo configuration alone.
+
+## 13. Routine package updates
 
 | Command       | Scope                                                                                                               |
 | ------------- | ------------------------------------------------------------------------------------------------------------------- |

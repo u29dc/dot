@@ -31,7 +31,7 @@ Optional: `$ARGUMENTS`
 4. Report drift (missing files, invalid patterns, rule violations).
 5. Apply minimal corrective edits while preserving valid project-specific intent.
 6. Install missing tooling dependencies required by configured scripts.
-7. Initialize `.husky` hooks when absent.
+7. Inspect existing hooks before proposing a repository-local native hook.
 8. Run available quality checks.
 9. Report changed files, unresolved gaps, and next actions.
 
@@ -49,21 +49,20 @@ Optional: `$ARGUMENTS`
 
 - MUST enforce field order: `name > version > type > private > workspaces > repository > scripts > devDependencies > dependencies`
 - MUST enforce script namespace `util:*`.
-- MUST include `prepare` hook for husky when hooks are used.
+- Keep hook installation explicit and local to the repository. Preserve custom hook paths.
 - MUST set typecheck script:
-    - default: `bunx tsgo --noEmit`
-    - svelte default: `bunx svelte-kit sync && bunx tsgo --noEmit && bunx svelte-check --tsconfig ./tsconfig.json`
+    - default: `bun check`
+    - svelte default: `svelte-kit sync && bun check && svelte-check --tsconfig ./tsconfig.json`
 - SHOULD preserve existing compatible variants (`svelte-check-rs`, custom tsconfig).
 
 ### Core config files
 
-- MUST align `commitlint.config.js` with conventional base + scoped rules.
-- MUST align `lint-staged.config.js` to run full quality gate.
+- Use reviewed native Git hooks if requested. Check staged content without rewriting files or stashing changes.
 - MUST align `bunfig.toml` with native Bun `[fmt]` (`bun fmt`) and `[lint]` (`bun lint`) baseline config.
-- Verify native lint support with `bun --help` before using the template command. For older Bun versions, use the project's compatible linter or the pinned Oxlint adapter in the dotfiles repo. Run the resulting lint script and check that it rejects a deliberate rule violation.
+- Verify native lint support with `bun --help` before using the template command. For older Bun versions, use the project's compatible linter or the optional .oxlintrc.json preset. Run the resulting lint script and check that it rejects a deliberate rule violation.
 - MUST align `tsconfig.json` strict-mode baseline and alias contract.
 - MUST align `.gitignore` baseline patterns.
-- MUST align `.husky/pre-commit` and `.husky/commit-msg` hooks.
+- For Rust workspaces, review the optional lint and Clippy templates. Keep flags and targets local to projects.
 
 ### AGENTS.md
 

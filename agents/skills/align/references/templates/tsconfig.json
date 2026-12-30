@@ -22,12 +22,20 @@
 		"noPropertyAccessFromIndexSignature": true,
 		"esModuleInterop": true,
 		"allowSyntheticDefaultImports": true,
-		"skipLibCheck": true,
+		"skipLibCheck": false,
 		"forceConsistentCasingInFileNames": true,
 		"noEmit": true,
 		"isolatedModules": true,
 		"verbatimModuleSyntax": true,
-		"paths": { "@/*": ["./src/*"] }
+		"paths": {
+			"@/*": ["./src/*"]
+		},
+		"allowUnusedLabels": false,
+		"noUncheckedSideEffectImports": true,
+		"erasableSyntaxOnly": true,
+		"strictBuiltinIteratorReturn": true,
+		"useUnknownInCatchVariables": true,
+		"moduleDetection": "force"
 	},
 	"include": ["src/**/*", "tests/**/*"],
 	"exclude": ["node_modules", "dist", "build", ".svelte-kit", ".tmp", ".archive"]

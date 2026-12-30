@@ -1,0 +1,26 @@
+# Merge these sections into the workspace Cargo.toml. Each member opts in
+# with a [lints] table containing workspace = true.
+[workspace.lints.rust]
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "forbid"
+unused_must_use = "deny"
+unfulfilled_lint_expectations = "deny"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+correctness = { level = "deny", priority = -1 }
+suspicious = { level = "deny", priority = -1 }
+perf = { level = "deny", priority = -1 }
+checked_conversions = "deny"
+fallible_impl_from = "deny"
+invalid_upcast_comparisons = "deny"
+unchecked_time_subtraction = "deny"
+manual_assert = "deny"
+large_stack_arrays = "deny"
+unwrap_in_result = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"

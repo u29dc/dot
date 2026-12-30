@@ -74,8 +74,6 @@ ehthumbs.db
 .codex/
 .gemini/
 
-# Husky internals
-.husky/_/
 
 # Supabase local
 supabase/.branches/

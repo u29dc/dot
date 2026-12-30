@@ -8,7 +8,6 @@
 		"url": "https://github.com/u29dc/dot.git"
 	},
 	"scripts": {
-		"prepare": "husky",
 		"setup": "./scripts/setup.sh",
 		"setup:dry": "./scripts/setup.sh --dry-run --no-brew",
 		"setup:nobrew": "./scripts/setup.sh --no-brew",
@@ -16,19 +15,23 @@
 		"util:format": "bun fmt --ignore-pattern system/karabiner .",
 		"util:lint": "bun lint --no-script",
 		"util:biome": "biome lint --config-path=biome.json biome.json",
-		"util:format:shell": "shfmt -w -i 4 -ci scripts/*.sh scripts/lib/*.sh shell/zsh/functions/*.sh terminal/bin/* macos/.macos",
-		"util:lint:shell": "shellcheck scripts/*.sh scripts/lib/*.sh shell/zsh/functions/*.sh terminal/bin/* macos/.macos",
+		"util:format:shell": "shfmt -w -i 4 -ci scripts/*.sh scripts/lib/*.sh shell/zsh/functions/*.sh terminal/bin/* macos/.macos .githooks/*",
+		"util:lint:shell": "shellcheck scripts/*.sh scripts/lib/*.sh shell/zsh/functions/*.sh terminal/bin/* macos/.macos .githooks/*",
 		"util:lint:zsh": "for file in shell/zsh/zshrc shell/zsh/zprofile shell/zsh/zshrc.local.example shell/zsh/functions/*.sh; do zsh -n \"$file\" || exit 1; done",
 		"util:lint:fish": "for file in shell/fish/*.fish shell/fish/local.fish.example; do fish --no-config --no-execute \"$file\" || exit 1; done",
 		"util:test": "PYTHONDONTWRITEBYTECODE=1 uv run --no-project --python \">=3.11\" -m unittest discover -s tests -p 'test_*.py'",
-		"util:check": "STATUS=0; bun run util:format || STATUS=1; bun run util:format:shell || STATUS=1; bun run util:lint || STATUS=1; bun run util:biome || STATUS=1; bun run util:lint:shell || STATUS=1; bun run util:lint:zsh || STATUS=1; bun run util:lint:fish || STATUS=1; bun run util:test || STATUS=1; exit $STATUS"
+		"util:check": "bun run util:format:check && bun run util:lint && bun run util:types && bun run util:biome && bun run util:lint:shell && bun run util:lint:zsh && bun run util:lint:fish && bun run util:test",
+		"hooks": "bash scripts/hooks.sh",
+		"util:types": "bun check",
+		"util:oxlint": "oxlint --config .oxlintrc.json",
+		"util:oxfmt": "oxfmt --config .oxfmtrc.json --check --ignore-path .gitignore",
+		"util:format:check": "bun fmt --check --ignore-pattern system/karabiner . && shfmt -d -i 4 -ci scripts/*.sh scripts/lib/*.sh shell/zsh/functions/*.sh terminal/bin/* macos/.macos .githooks/*"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.12",
-		"@commitlint/cli": "21.3.0",
-		"@commitlint/config-conventional": "21.3.0",
 		"bun-types": "1.5.0",
-		"husky": "9.1.7",
-		"lint-staged": "17.7.1"
+		"oxfmt": "0.85.0",
+		"oxlint": "1.100.0",
+		"oxlint-tsgolint": "7.1.2000"
 	}
 }

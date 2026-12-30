@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+subject=$(head -n 1 "$1")
+case "$subject" in
+    "Merge "* | "Revert \""* | "fixup! "* | "squash! "* | "amend! "*) exit 0 ;;
+esac
+pattern='^(feat|fix|refactor|docs|chore|style|test)\((agents|shell|editor|terminal|system|homebrew|scripts|docs|deps|repo|vm)\)!?: [^[:space:]].*'
+if [[ ! $subject =~ $pattern || $subject == *. || ${#subject} -gt 100 ]]; then
+    echo 'Use type(scope): subject, up to 100 characters, with no final period.' >&2
+    exit 1
+fi

@@ -1,4 +1,4 @@
-"$schema" = 'https://starship.rs/config-schema.json'
+"$schema" = "https://starship.rs/config-schema.json"
 
 # Light theme - subtle gradient (stays light for black text readability)
 format = """
@@ -20,15 +20,15 @@ $git_status\
 [](fg:color_segment4)\
 $line_break$character"""
 
-palette = 'light'
+palette = "light"
 
 [palettes.light]
-color_fg = '#1a1a1a'
-color_segment1 = '#e8e8e8'
-color_segment2 = '#e0e0e0'
-color_segment3 = '#d8d8d8'
-color_segment4 = '#d0d0d0'
-color_error = '#c00000'
+color_fg = "#1a1a1a"
+color_segment1 = "#e8e8e8"
+color_segment2 = "#e0e0e0"
+color_segment3 = "#d8d8d8"
+color_segment4 = "#d0d0d0"
+color_error = "#c00000"
 
 [os]
 disabled = false

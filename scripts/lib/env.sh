@@ -48,6 +48,7 @@ dot_default() {
 initialize_setup_environment() {
     local runtime_dotfiles_dir="$DOTFILES_DIR"
     local runtime_dry_run="${DRY_RUN:-false}"
+    local runtime_brew_only="${BREW_ONLY:-false}"
     local runtime_no_brew="${NO_BREW:-false}"
 
     DOT_ENV_FILE="$(normalize_env_file_path "$DOT_ENV_FILE")"
@@ -64,6 +65,7 @@ initialize_setup_environment() {
     DOTFILES_DIR="$runtime_dotfiles_dir"
     DOT_ENV_FILE="$runtime_env_file"
     DRY_RUN="$runtime_dry_run"
+    BREW_ONLY="$runtime_brew_only"
     NO_BREW="$runtime_no_brew"
     export DOTFILES_DIR DOT_ENV_FILE DRY_RUN NO_BREW
 

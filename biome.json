@@ -32,7 +32,9 @@
 			"!**/.temp",
 			"!**/.archive",
 			"!**/references/templates",
-			"!system/karabiner"
+			"!system/karabiner",
+			"!**/.vercel",
+			"!**/crates/target"
 		]
 	},
 	"formatter": {
@@ -68,7 +70,7 @@
 	"javascript": {
 		"globals": ["Bun"],
 		"formatter": {
-			"quoteStyle": "single",
+			"quoteStyle": "double",
 			"jsxQuoteStyle": "double",
 			"trailingCommas": "all",
 			"semicolons": "always",
@@ -80,15 +82,19 @@
 		"enabled": true,
 		"rules": {
 			"complexity": {
-				"noForEach": "off",
-				"useOptionalChain": "warn",
-				"noExcessiveCognitiveComplexity": "warn",
-				"useLiteralKeys": "off"
+				"useOptionalChain": "error",
+				"noExcessiveCognitiveComplexity": "error"
 			},
 			"correctness": {
 				"noUnusedVariables": "error",
 				"noUnusedImports": "error",
-				"useExhaustiveDependencies": "warn"
+				"useExhaustiveDependencies": "error",
+				"noUnusedFunctionParameters": "error",
+				"noUnreachable": "error",
+				"noUnsafeFinally": "error",
+				"noUnsafeOptionalChaining": "error",
+				"useHookAtTopLevel": "error",
+				"useJsxKeyInIterable": "error"
 			},
 			"suspicious": {
 				"noExplicitAny": "error",
@@ -98,18 +104,30 @@
 				"noGlobalIsNan": "error",
 				"noVar": "error",
 				"noAssignInExpressions": "error",
-				"noUnknownAtRules": "off"
+				"noUnknownAtRules": "off",
+				"noAsyncPromiseExecutor": "error",
+				"noDebugger": "error",
+				"noFallthroughSwitchClause": "error",
+				"noEmptyBlockStatements": "error",
+				"noFocusedTests": "error",
+				"noSkippedTests": "error"
 			},
 			"style": {
-				"useImportType": "warn",
-				"useExportType": "warn",
+				"useImportType": "error",
+				"useExportType": "error",
 				"useConst": "error",
 				"useNodejsImportProtocol": "error",
 				"useTemplate": "warn",
-				"noNonNullAssertion": "error"
+				"noNonNullAssertion": "error",
+				"useThrowOnlyError": "error"
 			},
 			"a11y": {
-				"useSemanticElements": "warn"
+				"useSemanticElements": "error"
+			},
+			"security": {
+				"noGlobalEval": "error",
+				"noDangerouslySetInnerHtml": "error",
+				"noSecrets": "error"
 			}
 		}
 	}

@@ -1,0 +1,33 @@
+#!/bin/bash
+set -euo pipefail
+
+# Validate the exact index, including partial commits. Never stash or rewrite the checkout.
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+if [ ! -x node_modules/.bin/biome ]; then
+    echo "Run bun install --frozen-lockfile in the dot checkout first." >&2
+    exit 1
+fi
+# Even a forced add must not publish a machine profile.
+private=$(git ls-files -- setup.env homebrew/Brewfile.local profiles/local.env shell/zsh/zshrc.local shell/fish/local.fish .env '.env.*' ':!.env.example')
+if [ -n "$private" ]; then
+    echo "Remove machine-only files from the index before committing." >&2
+    exit 1
+fi
+snapshot=$(mktemp -d "${TMPDIR:-/tmp}/dot-staged.XXXXXXXX")
+trap 'rm -rf "$snapshot"' EXIT
+trap 'exit 130' INT TERM HUP
+git checkout-index --all --prefix="$snapshot/"
+if [ -e "$snapshot/node_modules" ] || [ -L "$snapshot/node_modules" ]; then
+    echo "Refusing to run against tracked node_modules." >&2
+    exit 1
+fi
+ln -s "$root/node_modules" "$snapshot/node_modules"
+# Avoid inheriting the committing repository's alternate index or Git directory.
+while IFS= read -r name; do
+    unset "$name"
+done < <(git rev-parse --local-env-vars)
+cd "$snapshot"
+export DOTFILES_DIR="$PWD"
+git init --quiet --template=
+bun --no-env-file run util:check

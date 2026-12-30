@@ -22,10 +22,16 @@
 		"noPropertyAccessFromIndexSignature": true,
 		"esModuleInterop": true,
 		"allowSyntheticDefaultImports": true,
-		"skipLibCheck": true,
+		"skipLibCheck": false,
 		"forceConsistentCasingInFileNames": true,
 		"noEmit": true,
 		"isolatedModules": true,
-		"verbatimModuleSyntax": true
+		"verbatimModuleSyntax": true,
+		"allowUnusedLabels": false,
+		"noUncheckedSideEffectImports": true,
+		"erasableSyntaxOnly": true,
+		"strictBuiltinIteratorReturn": true,
+		"useUnknownInCatchVariables": true,
+		"moduleDetection": "force"
 	}
 }

@@ -8,26 +8,16 @@
 		"url": "https://github.com/user/repo"
 	},
 	"scripts": {
-		"init---------------------------------": "",
-		"prepare": "husky",
-		"dev----------------------------------": "",
 		"dev": "bunx vite dev --port 3000",
 		"build": "bunx vite build",
 		"preview": "bunx vite preview",
-		"check--------------------------------": "",
-		"util:format": "bun fmt",
-		"util:lint": "bun lint",
-		"util:types": "bunx tsgo --noEmit",
-		"util:check": "STATUS=0; bun run util:format || STATUS=1; bun run util:lint || STATUS=1; bun run util:types || STATUS=1; exit $STATUS",
-		"test---------------------------------": "",
+		"util:format": "bun fmt --no-script",
+		"util:lint": "bun lint --no-script",
+		"util:types": "bun check",
+		"util:check": "bun fmt --no-script --check && bun run util:lint && bun run util:types",
 		"test": "bun test"
 	},
 	"devDependencies": {
-		"@commitlint/cli": "^21.3.0",
-		"@commitlint/config-conventional": "^21.3.0",
-		"@typescript/native-preview": "^7.0.0-dev.20260109.1",
-		"bun-types": "^1.3.5",
-		"husky": "^9.1.7",
-		"lint-staged": "^17.7.0"
+		"bun-types": "1.5.0"
 	}
 }

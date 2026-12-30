@@ -19,6 +19,6 @@ macOS workstation setup. Edit the source here. Setup links shared files into `$H
 
 ## Verify
 
-- `bun run util:test` runs isolated tests. The repository gate `bun run util:check` formats files in place, lints shell and project files, and runs tests. Inspect the diff before and after.
+- `bun run util:test` runs isolated tests. The repository gate `bun run util:check` is read-only. Use `bun run util:format` and `bun run util:format:shell` for deliberate formatting. Enable native Git hooks with `bun run hooks` after reviewing them. Inspect the diff before and after.
 - For setup or shell work run `/bin/bash scripts/setup.sh --dry-run --no-brew` before applying. Check changed links and the backup manifest. Run `bun run doctor` after template, env or privacy changes.
 - For Dia or browser changes check the managed loopback endpoint at `http://127.0.0.1:9222/json/version` and one `agent-browser` command. The `agent-browser-dia-on`, `-off` and `-status` wrappers manage the LaunchAgent.

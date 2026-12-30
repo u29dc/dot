@@ -71,7 +71,7 @@ Omit this section if the repository is small and the stack is obvious from the c
 
 ## 4. Commands
 
-- `bun install` - install hooks, JS tooling, and local helper scripts
+- `bun install` - install project dependencies
 - `cargo run -p example-cli -- --help` - iterate on the CLI locally
 - `cargo build --workspace --release` - build the main artifacts
 - `cargo test --workspace` - run unit and integration tests
